@@ -14,19 +14,27 @@ ready-made account with sample forms and analytics, no sign-up needed.
 - **Try the demo** – one click on the launch, login or signup page signs in to a shared demo
   account (`POST /auth/demo`) that comes with sample forms and submissions. A small notice
   reminds visitors the account is shared, and its email and password cannot be changed.
-- **Form builder** – add text, email, number, checkbox, radio, dropdown, date and file fields,
-  set labels, placeholders, options and required flags, then publish or edit later.
+- **Form builder** – pick text, email, number, checkbox, radio, dropdown, date and file fields
+  from one list, edit the form name and description inline, and click a field on the canvas to
+  set its label, type, placeholder, options and required flag or remove it. Publish or edit later.
   Leaving the builder with unsaved changes asks for confirmation.
-- **Dashboard** – search your forms, preview them, copy the public share link, edit or delete.
-- **Public forms** – anyone with the link can fill in a form; answers are validated,
-  reviewed on a summary step and then submitted.
+- **Dashboard** – a table of your forms (cards on phones) with each form's response count and
+  last response date, a total for the page, search, preview, a "Link copied" toast when sharing,
+  and delete behind a "More actions" menu with an in-page confirmation dialog.
+- **Public forms** – anyone with the link can fill in a form: a header with the estimated time
+  and number of questions, a two-step progress bar, numbered questions with large option cards,
+  error messages that say how to fix the answer, and a review step with an Edit link per answer.
 - **Confirmation page** – shows the submission reference and time.
-- **Analytics** – total submissions, completion rate, submissions over time, per-field completion,
-  answer distribution for choice fields (Chart.js), a responses table, a date-range filter
-  and CSV export.
+- **Analytics** – one filter bar (form, dates, CSV export); metric cards with context from the
+  data (busiest day, "6.4 of 7" fields, most-skipped question); a daily column chart that
+  includes days without submissions; field completion bars with rarely answered fields flagged;
+  donuts with counts for single-choice questions and percentage bars for multi-select ones
+  (Chart.js); and a responses table.
 - **Profile** – view account details, update name and email, change password.
 - **Resilient UI** – loading states everywhere, friendly messages with a retry button when the
-  API is unreachable, responsive down to 320px, labelled controls and visible keyboard focus.
+  API is unreachable, responsive down to 320px with a bottom tab bar on phones, WCAG AA colour
+  contrast, 44px touch targets, 16px inputs (no iOS zoom), labelled controls and visible
+  keyboard focus.
 
 ## Screenshots
 
@@ -58,9 +66,12 @@ src/
     guards/                authGuard, guestGuard, unsavedChangesGuard (functional)
     interceptors/          authInterceptor (bearer token, 401 handling)
     shared/                AlertComponent, DemoButtonComponent, DemoNoticeComponent,
-                           DynamicFieldComponent + field control helpers
+                           DynamicFieldComponent + field control helpers, IconComponent,
+                           WordmarkComponent, ToastService
     components/            one folder per page (launch, auth, home, create-form,
-                           form-submission, confirmation, analytics, user-profile)
+                           form-submission, confirmation, analytics, user-profile) and
+                           shared/ (ShellComponent layout with HeaderComponent)
+  styles.scss              design tokens (CSS custom properties) and shared classes
   environments/            API base URL per build configuration
 e2e/                       Playwright specs and the in-memory mock API
 ```
@@ -80,6 +91,15 @@ Key decisions:
   form controls and converts answers to the string format the API stores.
 - **The API contract lives in `services/` and `models/`.** Components never call
   `HttpClient` directly.
+- **A small design-token layer.** `src/styles.scss` defines colours, type sizes, spacing,
+  radii and shadows as CSS custom properties (light theme by default, dark tokens under
+  `html[data-theme='dark']`), plus the shared `.btn`, `.input`, `.option-card`, `.card`,
+  `.menu`, `.dialog` and `.empty-state` classes. Component styles only use the tokens.
+  Charts read their colours from the same tokens. Inter loads from Google Fonts with a
+  system-font fallback; there is no UI kit.
+- **One layout for signed-in pages.** The dashboard, analytics and profile render inside
+  `ShellComponent` (demo notice, header with navigation and account menu, bottom tab bar
+  under 768px). The builder and the public pages have their own focused layouts.
 
 ## Getting started
 

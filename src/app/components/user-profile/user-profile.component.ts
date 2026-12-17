@@ -8,14 +8,14 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
 import { isDemoEmail } from '../../core/demo';
+import { fullEmail } from '../../core/email';
 import { toUserMessage } from '../../core/http-error';
 import { UserProfile } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { UsersService } from '../../services/users.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
-import { DemoNoticeComponent } from '../../shared/demo-notice/demo-notice.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 
 const newPasswordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
   group.get('newPassword')?.value === group.get('confirmPassword')?.value
@@ -24,7 +24,7 @@ const newPasswordsMatch: ValidatorFn = (group: AbstractControl): ValidationError
 
 @Component({
   selector: 'app-user-profile',
-  imports: [DatePipe, ReactiveFormsModule, AlertComponent, DemoNoticeComponent],
+  imports: [DatePipe, ReactiveFormsModule, AlertComponent, IconComponent],
   templateUrl: './user-profile.component.html',
   styleUrl: './user-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +32,6 @@ const newPasswordsMatch: ValidatorFn = (group: AbstractControl): ValidationError
 export class UserProfileComponent {
   private readonly usersService = inject(UsersService);
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly user = signal<UserProfile | null>(null);
@@ -56,7 +55,7 @@ export class UserProfileComponent {
 
   protected readonly profileForm = this.fb.group({
     name: [''],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, Validators.email, fullEmail]],
   });
 
   protected readonly passwordForm = this.fb.group(
@@ -168,8 +167,8 @@ export class UserProfileComponent {
     );
   }
 
-  protected navigateToHome(): void {
-    void this.router.navigate(['/home']);
+  protected logout(): void {
+    this.auth.logout();
   }
 
   private resetProfileForm(user: UserProfile): void {

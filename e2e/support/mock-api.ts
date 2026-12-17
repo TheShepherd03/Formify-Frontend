@@ -274,7 +274,19 @@ export class MockApi {
     }
 
     if (path === '/forms') {
-      if (method === 'GET') return [200, this.forms.filter((f) => f.user_id === user.id)];
+      if (method === 'GET') {
+        // Like the real API: newest first, with each form's response count and latest response time.
+        return [
+          200,
+          this.forms
+            .filter((f) => f.user_id === user.id)
+            .reverse()
+            .map((f) => {
+              const times = this.submissions.filter((s) => s.form_id === f.id).map((s) => s.submitted_at).sort();
+              return { ...f, response_count: times.length, last_response_at: times[times.length - 1] ?? null };
+            }),
+        ];
+      }
       if (method === 'POST') {
         const fields = (body['fields'] as Omit<MockField, 'id' | 'form_id'>[]) ?? [];
         const form = this.addForm(

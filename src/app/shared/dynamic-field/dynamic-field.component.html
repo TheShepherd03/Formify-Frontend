@@ -1,115 +1,123 @@
 @let f = field();
 @let id = inputId();
 
-<div class="form-field" [class.form-field--invalid]="invalid">
+<ng-template #questionText>
+  @if (number(); as n) {
+    <span class="q-number">{{ n }}</span>
+  }
+  <span class="q-text">
+    {{ f.label }}
+    @if (!f.required) {
+      <span class="q-optional">(optional)</span>
+    }
+  </span>
+</ng-template>
+
+<div class="question" [class.question--invalid]="invalid" [class.question--numbered]="number() !== null">
   @switch (kind()) {
     @case ('checkbox-group') {
-      <fieldset class="choice-group" [attr.aria-describedby]="invalid ? errorId() : null">
-        <legend class="field-label">
-          {{ f.label }}
-          @if (f.required) {
-            <span class="required-marker" aria-hidden="true">*</span>
-            <span class="sr-only">(required)</span>
+      <fieldset class="choice-group" [attr.aria-describedby]="describedBy()">
+        <legend class="question-label"><ng-container *ngTemplateOutlet="questionText" /></legend>
+        <p class="hint q-indent" [id]="hintId()">{{ hint() }}</p>
+        <div class="options q-indent">
+          @for (option of options(); track $index) {
+            <label class="option-card" [class.option-card--invalid]="invalid">
+              <input type="checkbox" [formControl]="checkboxGroup().at($index)" />
+              <span>{{ option }}</span>
+            </label>
           }
-        </legend>
-        @for (option of options(); track $index) {
-          <label class="choice">
-            <input type="checkbox" [formControl]="checkboxGroup().at($index)" />
-            <span>{{ option }}</span>
-          </label>
-        }
+        </div>
       </fieldset>
     }
 
     @case ('radio') {
-      <fieldset class="choice-group" [attr.aria-describedby]="invalid ? errorId() : null">
-        <legend class="field-label">
-          {{ f.label }}
-          @if (f.required) {
-            <span class="required-marker" aria-hidden="true">*</span>
-            <span class="sr-only">(required)</span>
+      <fieldset class="choice-group" [attr.aria-describedby]="describedBy()">
+        <legend class="question-label"><ng-container *ngTemplateOutlet="questionText" /></legend>
+        <p class="hint q-indent" [id]="hintId()">{{ hint() }}</p>
+        <div class="options q-indent">
+          @for (option of options(); track $index) {
+            <label class="option-card" [class.option-card--invalid]="invalid">
+              <input type="radio" [name]="id" [value]="option" [formControl]="scalar()" />
+              <span>{{ option }}</span>
+            </label>
           }
-        </legend>
-        @for (option of options(); track $index) {
-          <label class="choice">
-            <input type="radio" [name]="id" [value]="option" [formControl]="scalar()" />
-            <span>{{ option }}</span>
-          </label>
-        }
+        </div>
       </fieldset>
     }
 
     @case ('single-checkbox') {
-      <label class="choice choice--single">
-        <input
-          type="checkbox"
-          [formControl]="checkbox()"
-          [attr.aria-invalid]="invalid"
-          [attr.aria-describedby]="invalid ? errorId() : null"
-        />
-        <span>
-          {{ f.label }}
-          @if (f.required) {
-            <span class="required-marker" aria-hidden="true">*</span>
-            <span class="sr-only">(required)</span>
-          }
-        </span>
-      </label>
+      <div class="q-indent-none">
+        <label class="option-card single-checkbox" [class.option-card--invalid]="invalid">
+          <input
+            type="checkbox"
+            [formControl]="checkbox()"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="describedBy()"
+          />
+          <span class="question-label question-label--inline"><ng-container *ngTemplateOutlet="questionText" /></span>
+        </label>
+      </div>
     }
 
     @default {
-      <label class="field-label" [for]="id">
-        {{ f.label }}
-        @if (f.required) {
-          <span class="required-marker" aria-hidden="true">*</span>
-          <span class="sr-only">(required)</span>
-        }
-      </label>
-
-      @switch (kind()) {
-        @case ('dropdown') {
-          <select
-            class="control"
-            [id]="id"
-            [formControl]="scalar()"
-            [attr.aria-invalid]="invalid"
-            [attr.aria-describedby]="invalid ? errorId() : null"
-          >
-            <option value="">Select {{ f.label }}</option>
-            @for (option of options(); track $index) {
-              <option [value]="option">{{ option }}</option>
-            }
-          </select>
-        }
-        @case ('file') {
-          <input
-            class="control control--file"
-            type="file"
-            [id]="id"
-            [disabled]="scalar().disabled"
-            [attr.aria-invalid]="invalid"
-            [attr.aria-describedby]="invalid ? errorId() : id + '-hint'"
-            (change)="onFileSelected($event)"
-          />
-          <p class="field-hint" [id]="id + '-hint'">Only the file name is recorded with your response.</p>
-        }
-        @default {
-          <input
-            class="control"
-            [id]="id"
-            [type]="inputType()"
-            [formControl]="scalar()"
-            [placeholder]="f.placeholder || ''"
-            [attr.autocomplete]="f.field_type === 'email' ? 'email' : null"
-            [attr.aria-invalid]="invalid"
-            [attr.aria-describedby]="invalid ? errorId() : null"
-          />
-        }
+      <label class="question-label" [for]="id"><ng-container *ngTemplateOutlet="questionText" /></label>
+      @if (hint()) {
+        <p class="hint q-indent" [id]="hintId()">{{ hint() }}</p>
       }
+
+      <div class="q-indent">
+        @switch (kind()) {
+          @case ('dropdown') {
+            <select
+              class="input input-lg"
+              [id]="id"
+              [formControl]="scalar()"
+              [attr.aria-required]="f.required || null"
+              [attr.aria-invalid]="invalid"
+              [attr.aria-describedby]="describedBy()"
+            >
+              <option value="">Choose an option</option>
+              @for (option of options(); track $index) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          }
+          @case ('file') {
+            <input
+              class="input input-lg file-input"
+              type="file"
+              [id]="id"
+              [disabled]="scalar().disabled"
+              [attr.aria-required]="f.required || null"
+              [attr.aria-invalid]="invalid"
+              [attr.aria-describedby]="describedBy()"
+              (change)="onFileSelected($event)"
+            />
+          }
+          @default {
+            <input
+              class="input input-lg"
+              [class.input--short]="f.field_type === 'number' || f.field_type === 'date'"
+              [id]="id"
+              [type]="inputType()"
+              [formControl]="scalar()"
+              [placeholder]="f.placeholder || ''"
+              [attr.inputmode]="f.field_type === 'number' ? 'decimal' : null"
+              [attr.autocomplete]="f.field_type === 'email' ? 'email' : null"
+              [attr.aria-required]="f.required || null"
+              [attr.aria-invalid]="invalid"
+              [attr.aria-describedby]="describedBy()"
+            />
+          }
+        }
+      </div>
     }
   }
 
   @if (invalid) {
-    <p class="field-error" [id]="errorId()">{{ errorText }}</p>
+    <p class="error-text q-indent" [id]="errorId()">
+      <svg appIcon="alert"></svg>
+      <span>{{ errorText }}</span>
+    </p>
   }
 </div>

@@ -1,15 +1,10 @@
-<main class="user-profile-container">
-  <div class="profile-header">
-    <button type="button" class="back-button" (click)="navigateToHome()" aria-label="Back to my forms">
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 12H5" />
-        <path d="M12 19l-7-7 7-7" />
-      </svg>
-    </button>
-    <h1>User Profile</h1>
+<div class="page profile">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Profile</h1>
+      <p class="page-subtitle">Your account details and password.</p>
+    </div>
   </div>
-
-  <app-demo-notice class="demo-notice" />
 
   <div class="messages" aria-live="polite">
     @if (actionError()) {
@@ -29,117 +24,127 @@
     <app-alert [message]="loadError()" [retryable]="true" (retry)="loadUserProfile()" />
   } @else if (user(); as u) {
     <div class="profile-content">
-      <section class="profile-card" aria-label="Account details">
-        <div class="profile-avatar" aria-hidden="true">
-          <div class="avatar-circle">
-            <span class="initials">{{ initial() }}</span>
-          </div>
+      <section class="card profile-card" aria-labelledby="account-heading">
+        <div class="profile-identity">
+          <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+          <h2 class="section-title" id="account-heading">Account</h2>
         </div>
 
         @if (!isEditMode()) {
-          <div class="profile-details">
-            <dl>
-              @if (u.name) {
-                <div class="detail-row">
-                  <dt class="detail-label">Name:</dt>
-                  <dd class="detail-value">{{ u.name }}</dd>
-                </div>
-              }
+          <dl class="details">
+            @if (u.name) {
               <div class="detail-row">
-                <dt class="detail-label">Email:</dt>
-                <dd class="detail-value">{{ u.email }}</dd>
-              </div>
-              <div class="detail-row">
-                <dt class="detail-label">Member Since:</dt>
-                <dd class="detail-value">{{ u.created_at | date: 'mediumDate' }}</dd>
-              </div>
-            </dl>
-
-            @if (isDemoAccount()) {
-              <p class="demo-locked">
-                Email and password changes are turned off for the shared demo account.
-                Sign up for your own account to try them.
-              </p>
-            } @else {
-              <div class="profile-actions">
-                <button type="button" class="edit-btn" (click)="toggleEditMode()">Edit Profile</button>
-                <button type="button" class="password-btn" (click)="togglePasswordChange()" [attr.aria-expanded]="isChangingPassword()">
-                  Change Password
-                </button>
+                <dt>Name</dt>
+                <dd>{{ u.name }}</dd>
               </div>
             }
-          </div>
+            <div class="detail-row">
+              <dt>Email</dt>
+              <dd>{{ u.email }}</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Member since</dt>
+              <dd>{{ u.created_at | date: 'd MMM y' }}</dd>
+            </div>
+          </dl>
+
+          @if (isDemoAccount()) {
+            <p class="demo-locked">
+              <svg appIcon="info" [size]="16"></svg>
+              <span>
+                Email and password changes are turned off for the shared demo account.
+                Sign up for your own account to try them.
+              </span>
+            </p>
+          } @else {
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" (click)="toggleEditMode()">
+                <svg appIcon="edit"></svg>Edit Profile
+              </button>
+              <button type="button" class="btn btn-secondary" (click)="togglePasswordChange()" [attr.aria-expanded]="isChangingPassword()">
+                Change Password
+              </button>
+            </div>
+          }
         } @else {
-          <form class="edit-profile-form" [formGroup]="profileForm" (ngSubmit)="updateProfile()" novalidate>
-            <div class="form-group">
-              <label for="name">Name <span class="optional">(optional)</span></label>
-              <input type="text" id="name" formControlName="name" class="form-control" autocomplete="name" />
+          <form class="stack" [formGroup]="profileForm" (ngSubmit)="updateProfile()" novalidate>
+            <div class="field">
+              <label class="label" for="name">Name <span class="label-optional">(optional)</span></label>
+              <input type="text" id="name" formControlName="name" class="input" autocomplete="name" />
             </div>
 
-            <div class="form-group">
-              <label for="email">Email</label>
+            <div class="field">
+              <label class="label" for="email">Email</label>
               <input
                 type="email"
                 id="email"
                 formControlName="email"
-                class="form-control"
+                class="input"
                 autocomplete="email"
                 [attr.aria-invalid]="isInvalid(profileForm.controls.email)"
                 [attr.aria-describedby]="isInvalid(profileForm.controls.email) ? 'email-error' : null"
               />
               @if (isInvalid(profileForm.controls.email)) {
-                <div class="error-hint" id="email-error">Please enter a valid email address</div>
+                <p class="error-text" id="email-error">Enter a full email address, like name@example.com</p>
               }
             </div>
 
-            <div class="form-actions">
-              <button type="submit" class="save-btn" [disabled]="profileForm.invalid || isSaving()">
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" [disabled]="profileForm.invalid || isSaving()">
                 {{ isSaving() ? 'Saving…' : 'Save Changes' }}
               </button>
-              <button type="button" class="cancel-btn" (click)="toggleEditMode()">Cancel</button>
+              <button type="button" class="btn btn-ghost" (click)="toggleEditMode()">Cancel</button>
             </div>
           </form>
         }
       </section>
 
       @if (isChangingPassword()) {
-        <section class="password-card" aria-labelledby="password-heading">
-          <h2 id="password-heading">Change Password</h2>
+        <section class="card" aria-labelledby="password-heading">
+          <h2 class="section-title" id="password-heading">Change password</h2>
 
-          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
-            <div class="form-group">
-              <label for="currentPassword">Current Password</label>
-              <input type="password" id="currentPassword" formControlName="currentPassword" class="form-control" autocomplete="current-password" />
+          <form class="stack" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            <div class="field">
+              <label class="label" for="currentPassword">Current password</label>
+              <input type="password" id="currentPassword" formControlName="currentPassword" class="input" autocomplete="current-password" />
               @if (isInvalid(passwordForm.controls.currentPassword)) {
-                <div class="error-hint">Current password is required</div>
+                <p class="error-text">Enter your current password</p>
               }
             </div>
 
-            <div class="form-group">
-              <label for="newPassword">New Password</label>
-              <input type="password" id="newPassword" formControlName="newPassword" class="form-control" autocomplete="new-password" aria-describedby="newPasswordHint" />
-              <div class="field-hint" id="newPasswordHint" [class.error-hint]="isInvalid(passwordForm.controls.newPassword)">
-                Password must be at least 8 characters
-              </div>
+            <div class="field">
+              <label class="label" for="newPassword">New password</label>
+              <input type="password" id="newPassword" formControlName="newPassword" class="input" autocomplete="new-password" aria-describedby="newPasswordHint" />
+              <p class="hint" id="newPasswordHint" [class.error-text]="isInvalid(passwordForm.controls.newPassword)">
+                Use at least 8 characters.
+              </p>
             </div>
 
-            <div class="form-group">
-              <label for="confirmPassword">Confirm New Password</label>
-              <input type="password" id="confirmPassword" formControlName="confirmPassword" class="form-control" autocomplete="new-password" />
+            <div class="field">
+              <label class="label" for="confirmPassword">Confirm new password</label>
+              <input type="password" id="confirmPassword" formControlName="confirmPassword" class="input" autocomplete="new-password" />
               @if (passwordMismatch) {
-                <div class="error-hint">Passwords do not match</div>
+                <p class="error-text">The passwords don't match. Type the new password twice.</p>
               }
             </div>
 
-            <div class="form-actions">
-              <button type="submit" class="save-btn" [disabled]="passwordForm.invalid || isSaving()">
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" [disabled]="passwordForm.invalid || isSaving()">
                 {{ isSaving() ? 'Saving…' : 'Update Password' }}
               </button>
-              <button type="button" class="cancel-btn" (click)="togglePasswordChange()">Cancel</button>
+              <button type="button" class="btn btn-ghost" (click)="togglePasswordChange()">Cancel</button>
             </div>
           </form>
         </section>
       }
+
+      <section class="card session" aria-labelledby="session-heading">
+        <div>
+          <h2 class="section-title" id="session-heading">Session</h2>
+          <p class="hint">Log out of Formify on this device.</p>
+        </div>
+        <button type="button" class="btn btn-danger-outline" (click)="logout()"><svg appIcon="logout"></svg>Log out</button>
+      </section>
     </div>
   }
-</main>
+</div>

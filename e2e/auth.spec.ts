@@ -22,7 +22,8 @@ test.describe('launch and authentication', () => {
     await page.getByRole('button', { name: 'Sign Up' }).click();
 
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByText('No forms found. Create your first form!')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No forms yet' })).toBeVisible();
+    await expect(page.getByTestId('forms-summary')).toHaveText('0 forms');
     expect(api.users.map((u) => u.email)).toContain('new.user@example.com');
     expect(await page.evaluate(() => localStorage.getItem('token'))).toBeTruthy();
   });
@@ -45,7 +46,8 @@ test.describe('launch and authentication', () => {
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByRole('button', { name: 'Team survey', exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.getByRole('button', { name: /Account menu/ }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto('/home');
     await expect(page).toHaveURL(/\/$/);

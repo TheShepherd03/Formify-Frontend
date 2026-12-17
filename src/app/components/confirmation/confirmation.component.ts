@@ -7,11 +7,13 @@ import { FormSubmission } from '../../models/form.model';
 import { AuthService } from '../../services/auth.service';
 import { FormsService } from '../../services/forms.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { WordmarkComponent } from '../../shared/wordmark/wordmark.component';
 
 /** Thank-you page shown after a response has been submitted. */
 @Component({
   selector: 'app-confirmation',
-  imports: [DatePipe, AlertComponent],
+  imports: [DatePipe, AlertComponent, IconComponent, WordmarkComponent],
   templateUrl: './confirmation.component.html',
   styleUrl: './confirmation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

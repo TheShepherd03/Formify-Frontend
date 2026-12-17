@@ -1,15 +1,11 @@
-<main class="launch-container">
-  <h1 class="logo">
-    <img
-      src="assets/images/logoWithSlogan.svg"
-      alt="Formify"
-      width="1452"
-      height="615"
-    />
-  </h1>
-  <div class="action-buttons">
-    <a class="primary-button" routerLink="/auth/signup">Sign Up</a>
-    <a class="secondary-button" routerLink="/auth/login">Log In</a>
-    <app-demo-button class="demo" hint="No sign-up needed: explore sample forms and analytics." />
+<main class="launch">
+  <div class="launch-card">
+    <h1 class="launch-brand"><app-wordmark [size]="40" /></h1>
+    <p class="launch-tagline">Build forms, share a link, collect responses and see the analytics.</p>
+    <div class="launch-actions">
+      <a class="btn btn-primary btn-lg btn-block" routerLink="/auth/signup">Sign Up</a>
+      <a class="btn btn-secondary btn-lg btn-block" routerLink="/auth/login">Log In</a>
+      <app-demo-button class="demo" hint="No sign-up needed: explore sample forms and analytics." />
+    </div>
   </div>
 </main>

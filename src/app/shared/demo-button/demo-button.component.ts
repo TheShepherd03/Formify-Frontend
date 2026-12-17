@@ -17,7 +17,7 @@ let nextId = 0;
   template: `
     <button
       type="button"
-      class="demo-button"
+      class="btn demo-button"
       [attr.aria-busy]="isLoading()"
       [attr.aria-disabled]="isLoading() || null"
       [attr.aria-describedby]="hint() ? hintId : null"
@@ -38,21 +38,17 @@ let nextId = 0;
       width: 100%;
     }
     .demo-button {
-      display: block;
       width: 100%;
-      min-height: 46px;
-      padding: 12px;
-      border: 1px dashed var(--color-primary-dark);
-      border-radius: var(--radius);
-      background-color: transparent;
-      color: var(--color-primary-dark);
+      min-height: var(--option-height);
+      border: 1.5px dashed var(--color-primary-border);
+      border-radius: var(--radius-md);
+      background: var(--color-primary-subtle);
+      color: var(--color-primary-text);
       font-size: 16px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.2s;
     }
     .demo-button:hover:not([aria-disabled]) {
-      background-color: var(--color-primary-tint);
+      border-color: var(--color-primary);
+      color: var(--color-primary-text);
     }
     .demo-button[aria-disabled] {
       cursor: progress;
@@ -60,7 +56,8 @@ let nextId = 0;
     }
     .demo-hint {
       margin: 6px 0 0;
-      font-size: 13px;
+      font-size: var(--fs-caption);
+      line-height: var(--lh-caption);
       color: var(--color-text-muted);
       text-align: center;
     }

@@ -1,16 +1,12 @@
-<main class="confirmation-container">
+<main class="confirmation">
   @if (isLoading()) {
     <div class="loading-state" role="status">
       <div class="spinner" aria-hidden="true"></div>
       <p>Loading confirmation details...</p>
     </div>
   } @else if (submission(); as s) {
-    <div class="confirmation-content">
-      <div class="success-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="#4CAF50" width="84" height="84">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4.59-12.42L10 14.17l-2.59-2.58L6 13l4 4 8-8z" />
-        </svg>
-      </div>
+    <div class="card confirmation-card">
+      <span class="status-icon status-icon--success" aria-hidden="true"><svg appIcon="check" [size]="32"></svg></span>
 
       <h1 class="confirmation-title">Form Submitted Successfully!</h1>
 
@@ -24,46 +20,33 @@
         Your response has been recorded.
       </p>
 
-      <dl class="submission-details">
-        <div class="detail-item">
-          <dt class="detail-label">Submission ID</dt>
-          <dd class="detail-value">{{ s.id }}</dd>
+      <dl class="details">
+        <div class="detail">
+          <dt>Submission ID</dt>
+          <dd class="mono">{{ s.id }}</dd>
         </div>
         @if (s.submitted_at) {
-          <div class="detail-item">
-            <dt class="detail-label">Submitted on</dt>
-            <dd class="detail-value">{{ s.submitted_at | date: 'medium' }}</dd>
+          <div class="detail">
+            <dt>Submitted on</dt>
+            <dd>{{ s.submitted_at | date: 'd MMM y, HH:mm' }}</dd>
           </div>
         }
       </dl>
 
-      <div class="action-buttons">
-        <button type="button" class="primary-button" (click)="goToHome()">
-          <svg aria-hidden="true" height="24" viewBox="0 0 24 24" width="24" fill="currentColor">
-            <path d="M4 14h4v-4H4v4zm0 5h4v-4H4v4zM4 9h4V5H4v4zm5 5h12v-4H9v4zm0 5h12v-4H9v4zM9 5v4h12V5H9z" />
-          </svg>
-          View All Forms
-        </button>
-        <button type="button" class="secondary-button" (click)="createNewForm()">
-          <svg aria-hidden="true" height="24" viewBox="0 0 24 24" width="24" fill="currentColor">
-            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-          </svg>
-          Create New Form
-        </button>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" (click)="goToHome()"><svg appIcon="forms"></svg>View All Forms</button>
+        <button type="button" class="btn btn-secondary" (click)="createNewForm()"><svg appIcon="plus"></svg>Create New Form</button>
       </div>
-
-      <div class="powered-by">Powered by Formify</div>
     </div>
   } @else {
-    <div class="error-state">
-      <div class="error-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="#F44336" width="84" height="84">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
-        </svg>
-      </div>
-      <h1 class="error-title">Something Went Wrong</h1>
+    <div class="card confirmation-card">
+      <span class="status-icon status-icon--error" aria-hidden="true"><svg appIcon="alert" [size]="32"></svg></span>
+      <h1 class="confirmation-title">Something Went Wrong</h1>
       <app-alert [message]="errorMessage()" [retryable]="true" (retry)="loadSubmission()" />
-      <button type="button" class="primary-button" (click)="goToHome()">Go to Home</button>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" (click)="goToHome()">Go to Home</button>
+      </div>
     </div>
   }
+  <p class="made-with">Made with <app-wordmark [size]="14" /></p>
 </main>

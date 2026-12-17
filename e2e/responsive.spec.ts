@@ -28,20 +28,25 @@ test.describe('small screens (320px)', () => {
     await expectNoHorizontalScroll(page);
 
     await page.goto(`/form/${form.id}`);
-    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Review answers' })).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     await signInAs(page, owner);
     await page.goto('/home');
     await expect(page.locator('.form-card')).toHaveCount(1);
+    await expect(page.locator('.forms-table')).toHaveCount(0);
+    // Phones get a bottom tab bar instead of the header navigation.
+    const tabs = page.getByRole('navigation', { name: 'Main' });
+    await expect(tabs).toHaveCount(1);
+    await expect(tabs.getByRole('link', { name: 'New form' })).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     await page.goto('/create-form');
-    await expect(page.getByLabel('Form Name')).toBeVisible();
+    await expect(page.getByLabel('Form name')).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     await page.goto(`/analytics/${form.id}`);
-    await expect(page.getByRole('heading', { name: 'Form Analytics' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: `${form.name} analytics` })).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     await signInAs(page, api.ensureDemoAccount());

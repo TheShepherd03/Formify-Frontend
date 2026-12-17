@@ -1,5 +1,65 @@
-@if (isLoggedIn()) {
-  <div class="user-actions">
-    <button type="button" class="logout-button" (click)="logout()">Log out</button>
+<header class="app-header">
+  <div class="app-header__inner">
+    <a class="brand" routerLink="/home" aria-label="Formify, my forms">
+      <app-wordmark />
+    </a>
+
+    <nav class="main-nav" aria-label="Main">
+      <a
+        class="nav-link"
+        routerLink="/home"
+        routerLinkActive="nav-link--active"
+        ariaCurrentWhenActive="page"
+      >
+        <svg appIcon="forms"></svg>Forms
+      </a>
+      <a
+        class="nav-link"
+        routerLink="/analytics"
+        routerLinkActive="nav-link--active"
+        ariaCurrentWhenActive="page"
+      >
+        <svg appIcon="analytics"></svg>Analytics
+      </a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-primary new-form" routerLink="/create-form">
+        <svg appIcon="plus"></svg>New form
+      </a>
+
+      <div class="account">
+        <button
+          #menuButton
+          type="button"
+          class="btn btn-ghost account-button"
+          aria-haspopup="menu"
+          [attr.aria-controls]="menuOpen() ? 'account-menu' : null"
+          [attr.aria-expanded]="menuOpen()"
+          [attr.aria-label]="'Account menu for ' + email()"
+          (click)="toggleMenu()"
+        >
+          <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+          <svg appIcon="chevron-down" [size]="16"></svg>
+        </button>
+
+        @if (menuOpen()) {
+          <div class="menu account-menu">
+            <p class="account-email">
+              <span class="caption">Signed in as</span>
+              <span>{{ email() }}</span>
+            </p>
+            <div #menu id="account-menu" role="menu" aria-label="Account" (keydown)="onMenuKeydown($event)">
+              <a class="menu-item" role="menuitem" routerLink="/profile" (click)="closeMenu()">
+                <svg appIcon="user"></svg>Profile
+              </a>
+              <button type="button" class="menu-item" role="menuitem" (click)="logout()">
+                <svg appIcon="logout"></svg>Log out
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
   </div>
-}
+</header>

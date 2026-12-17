@@ -8,16 +8,18 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { fullEmail } from '../../core/email';
 import { AuthService } from '../../services/auth.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
 import { DemoButtonComponent } from '../../shared/demo-button/demo-button.component';
+import { WordmarkComponent } from '../../shared/wordmark/wordmark.component';
 
 export const passwordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
   group.get('password')?.value === group.get('confirmPassword')?.value ? null : { mismatch: true };
 
 @Component({
   selector: 'app-signup',
-  imports: [ReactiveFormsModule, RouterLink, AlertComponent, DemoButtonComponent],
+  imports: [ReactiveFormsModule, RouterLink, AlertComponent, DemoButtonComponent, WordmarkComponent],
   templateUrl: './signup.component.html',
   styleUrl: './auth.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,7 +30,7 @@ export class SignupComponent {
 
   protected readonly signupForm = inject(NonNullableFormBuilder).group(
     {
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required, Validators.email, fullEmail]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required],
       agreeTerms: [false, Validators.requiredTrue],

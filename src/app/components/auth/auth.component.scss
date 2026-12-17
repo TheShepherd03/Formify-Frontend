@@ -1,180 +1,67 @@
-.auth-container {
+.auth {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 20px 16px;
-  background-color: var(--color-surface);
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg);
 }
 
-.auth-logo {
-  width: 96px;
-  height: auto;
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
-.subtitle {
-  margin: 12px 0 28px;
-  font-size: 16px;
+.auth-brand {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  margin-bottom: var(--space-4);
+  text-decoration: none;
+}
+
+.auth-title {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+  font-weight: 700;
+  text-align: center;
+}
+
+.auth-subtitle {
+  margin: var(--space-1) 0 var(--space-6);
   color: var(--color-text-muted);
   text-align: center;
 }
 
 .auth-form {
-  width: 100%;
-  max-width: 350px;
-}
-
-.form-group {
-  position: relative;
-  margin-bottom: 16px;
-}
-
-.input-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  fill: #8a8a8a;
-  pointer-events: none;
-}
-
-input[type='email'],
-input[type='password'] {
-  width: 100%;
-  min-height: 46px;
-  padding: 12px 12px 12px 42px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background-color: #f3f3f3;
-  font-size: 16px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary-dark);
-    box-shadow: var(--focus-ring);
-    background-color: var(--color-surface);
-  }
-
-  &.invalid {
-    border-color: var(--color-danger);
-  }
-}
-
-.field-hint,
-.field-error {
-  margin: -8px 0 16px;
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.field-error {
-  color: var(--color-danger);
-}
-
-.checkbox-group {
-  margin: 20px 0;
-}
-
-.checkbox-container {
   display: flex;
-  align-items: center;
-  position: relative;
-  min-height: 24px;
-  padding-left: 30px;
-  font-size: 14px;
-  cursor: pointer;
-  user-select: none;
-
-  input {
-    position: absolute;
-    left: 0;
-    top: 2px;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.checkmark {
-  position: absolute;
-  top: 2px;
-  left: 0;
-  width: 20px;
-  height: 20px;
-  border: 1px solid #bdbdbd;
-  border-radius: 4px;
-  background-color: #f3f3f3;
-
-  &::after {
-    content: '';
-    position: absolute;
-    display: none;
-    left: 6px;
-    top: 2px;
-    width: 5px;
-    height: 10px;
-    border: solid #fff;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-  }
-}
-
-.checkbox-container input:checked ~ .checkmark {
-  background-color: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
-
-  &::after {
-    display: block;
-  }
-}
-
-.checkbox-container input:focus-visible ~ .checkmark {
-  outline: 2px solid var(--color-primary-dark);
-  outline-offset: 2px;
-}
-
-.form-alert {
-  margin-bottom: 16px;
-}
-
-.auth-button {
-  width: 100%;
-  min-height: 46px;
-  padding: 12px;
-  border: none;
-  border-radius: var(--radius);
-  background-color: var(--color-primary-dark);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
-
-  &:hover:not(:disabled) {
-    background-color: #276b2b;
-  }
-
-  &:disabled {
-    background-color: #bdbdbd;
-    cursor: not-allowed;
-  }
+.terms {
+  font-size: 15px;
 }
 
 .demo-section {
-  width: 100%;
-  max-width: 350px;
+  display: flex;
+  flex-direction: column;
 }
 
 .demo-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 20px 0 16px;
-  font-size: 13px;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+  font-size: var(--fs-caption);
   color: var(--color-text-muted);
 
   &::before,
@@ -186,12 +73,22 @@ input[type='password'] {
 }
 
 .auth-footer {
-  margin-top: 24px;
-  font-size: 14px;
+  margin: var(--space-6) 0 0;
+  font-size: var(--fs-small);
   text-align: center;
 
   a {
-    color: var(--color-primary-dark);
-    font-weight: 500;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth {
+    align-items: flex-start;
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .auth-card {
+    padding: var(--space-6) var(--space-4);
   }
 }

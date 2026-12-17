@@ -1,13 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   OnDestroy,
   OnInit,
+  afterNextRender,
   inject,
   input,
   signal,
 } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   FormArray,
   FormControl,
@@ -23,13 +26,15 @@ import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
 import {
   CreateFieldDto,
   CreateFormDto,
-  FIELD_TYPES,
   FieldType,
   FormField,
   isChoiceField,
+  parseOptions,
 } from '../../models/form.model';
 import { FormsService } from '../../services/forms.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
+import { DemoNoticeComponent } from '../../shared/demo-notice/demo-notice.component';
+import { IconComponent, IconName } from '../../shared/icon/icon.component';
 
 export type FieldForm = FormGroup<{
   label: FormControl<string>;
@@ -39,24 +44,38 @@ export type FieldForm = FormGroup<{
   placeholder: FormControl<string>;
 }>;
 
-interface ElementGroup {
-  title: string;
-  items: { type: FieldType; label: string; icon: string }[];
+export interface PaletteItem {
+  type: FieldType;
+  label: string;
+  hint: string;
+  icon: IconName;
 }
 
-const ICONS: Record<FieldType, string> = {
-  text: 'M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z',
-  email:
-    'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
-  number:
-    'M13 7.5h5v2h-5zm0 7h5v2h-5zM19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM11 6H6v5h5V6zm-1 4H7V7h3v3zm1 3H6v5h5v-5zm-1 4H7v-3h3v3z',
-  checkbox:
-    'M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
-  radio:
-    'M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z',
-  dropdown: 'M7 10l5 5 5-5z',
-  date: 'M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z',
-  file: 'M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z',
+/** Every field type the API supports, with a one-line hint, in palette order. */
+export const FIELD_PALETTE: readonly PaletteItem[] = [
+  { type: 'text', label: 'Text field', hint: 'Short written answer', icon: 'text' },
+  { type: 'email', label: 'Email', hint: 'Checks for a valid address', icon: 'email' },
+  { type: 'number', label: 'Number', hint: 'Numbers only', icon: 'number' },
+  { type: 'checkbox', label: 'Checkbox', hint: 'Pick any number of options', icon: 'checkbox' },
+  { type: 'radio', label: 'Radio', hint: 'Pick exactly one option', icon: 'radio' },
+  { type: 'dropdown', label: 'Dropdown', hint: 'Pick one from a long list', icon: 'dropdown' },
+  { type: 'date', label: 'Date', hint: 'Calendar date picker', icon: 'date' },
+  { type: 'file', label: 'File upload', hint: 'Respondent attaches a file', icon: 'file' },
+];
+
+const TYPE_LABELS = Object.fromEntries(FIELD_PALETTE.map((item) => [item.type, item.label])) as Record<
+  FieldType,
+  string
+>;
+
+/** Placeholder-style text for the non-interactive preview of each field on the canvas. */
+const PREVIEW_TEXT: Partial<Record<FieldType, string>> = {
+  text: 'Your answer',
+  email: 'name@example.com',
+  number: '0',
+  date: 'dd/mm/yyyy',
+  file: 'Choose a file',
+  dropdown: 'Choose an option',
 };
 
 const DEFAULT_OPTIONS: Partial<Record<FieldType, string>> = {
@@ -67,7 +86,7 @@ const DEFAULT_OPTIONS: Partial<Record<FieldType, string>> = {
 
 @Component({
   selector: 'app-create-form',
-  imports: [ReactiveFormsModule, TitleCasePipe, AlertComponent],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, AlertComponent, DemoNoticeComponent, IconComponent],
   templateUrl: './create-form.component.html',
   styleUrl: './create-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,37 +95,14 @@ export class CreateFormComponent implements OnInit, OnDestroy, HasUnsavedChanges
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly formsService = inject(FormsService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Form id from the route (`/create-form/:id`); absent when creating a new form. */
   readonly id = input<string>();
 
-  protected readonly fieldTypes = FIELD_TYPES;
-  protected readonly icons = ICONS;
-  protected readonly elementGroups: ElementGroup[] = [
-    {
-      title: 'Text Inputs',
-      items: [
-        { type: 'text', label: 'Text Field', icon: ICONS.text },
-        { type: 'email', label: 'Email', icon: ICONS.email },
-        { type: 'number', label: 'Number', icon: ICONS.number },
-      ],
-    },
-    {
-      title: 'Choice Inputs',
-      items: [
-        { type: 'checkbox', label: 'Checkbox', icon: ICONS.checkbox },
-        { type: 'radio', label: 'Radio', icon: ICONS.radio },
-        { type: 'dropdown', label: 'Dropdown', icon: ICONS.dropdown },
-      ],
-    },
-    {
-      title: 'Special Inputs',
-      items: [
-        { type: 'date', label: 'Date', icon: ICONS.date },
-        { type: 'file', label: 'File Upload', icon: ICONS.file },
-      ],
-    },
-  ];
+  protected readonly palette = FIELD_PALETTE;
+  protected readonly typeLabels = TYPE_LABELS;
 
   protected readonly builder = this.fb.group({
     name: ['Untitled Form', Validators.required],
@@ -180,11 +176,43 @@ export class CreateFormComponent implements OnInit, OnDestroy, HasUnsavedChanges
       }),
     );
     this.builder.markAsDirty();
-    this.selectedIndex.set(this.fields.length - 1);
+    this.selectField(this.fields.length - 1);
   }
 
+  /** Opens a field's editor and moves focus to its label. */
   protected selectField(index: number): void {
     this.selectedIndex.set(index);
+    afterNextRender(
+      () => {
+        const label = this.host.nativeElement.querySelector<HTMLInputElement>('#fieldLabel');
+        label?.focus();
+        label?.select();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Closes the editor and returns focus to that field on the canvas. */
+  protected closeEditor(): void {
+    const index = this.selectedIndex();
+    this.selectedIndex.set(-1);
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLElement>(`[data-field-index="${index}"]`)?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  protected previewText(group: FieldForm): string {
+    const { field_type, placeholder } = group.getRawValue();
+    return placeholder || PREVIEW_TEXT[field_type] || '';
+  }
+
+  protected previewOptions(group: FieldForm): string[] {
+    return parseOptions(group.controls.options.value);
+  }
+
+  protected usesPlaceholder(group: FieldForm): boolean {
+    return ['text', 'email', 'number'].includes(group.controls.field_type.value);
   }
 
   protected deleteField(index: number): void {
@@ -196,6 +224,16 @@ export class CreateFormComponent implements OnInit, OnDestroy, HasUnsavedChanges
     }
     this.fields.removeAt(index);
     this.builder.markAsDirty();
+    // Keep keyboard users in place: the field that moved up, the one before, or the name.
+    const next = Math.min(index, this.fields.length - 1);
+    afterNextRender(
+      () =>
+        (
+          this.host.nativeElement.querySelector<HTMLElement>(`[data-field-index="${next}"]`) ??
+          this.host.nativeElement.querySelector<HTMLElement>('#formName')
+        )?.focus(),
+      { injector: this.injector },
+    );
   }
 
   /** Gives choice fields some starting options when their type is switched. */

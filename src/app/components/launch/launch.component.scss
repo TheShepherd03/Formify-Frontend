@@ -1,68 +1,43 @@
-.launch-container {
+.launch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg);
+}
+
+.launch-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  min-height: 90vh;
-  padding: 0 20px;
-  text-align: center;
-  background-color: var(--color-surface);
-}
-
-.logo {
-  margin: 0;
+  gap: var(--space-4);
   width: 100%;
-  max-width: 720px;
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
+  max-width: 420px;
+  text-align: center;
 }
 
-.action-buttons {
+.launch-brand {
+  margin-bottom: var(--space-2);
+}
+
+.launch-tagline {
+  max-width: 340px;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-label);
+  line-height: 26px;
+  color: var(--color-text-2);
+}
+
+.launch-actions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  max-width: 300px;
-  margin-top: -16px;
-  margin-bottom: 20px;
+  max-width: 340px;
 }
 
 .demo {
-  margin-top: 8px;
+  margin-top: var(--space-3);
 }
 
-.primary-button,
-.secondary-button {
-  display: block;
-  width: 100%;
-  padding: 12px 0;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius);
-  font-size: 16px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 0.2s;
-}
-
-.primary-button {
-  background-color: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
-  color: #fff;
-
-  &:hover {
-    background-color: #276b2b;
-  }
-}
-
-.secondary-button {
-  background-color: transparent;
-  color: var(--color-primary-dark);
-
-  &:hover {
-    background-color: var(--color-primary-tint);
-  }
-}

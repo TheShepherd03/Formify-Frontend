@@ -1,0 +1,24 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+<app-demo-notice />
+<app-header />
+
+<main id="main-content" class="shell-main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <a class="tab" routerLink="/home" routerLinkActive="tab--active" ariaCurrentWhenActive="page">
+    <svg appIcon="forms" [size]="22"></svg>Forms
+  </a>
+  <a class="tab" routerLink="/analytics" routerLinkActive="tab--active" ariaCurrentWhenActive="page">
+    <svg appIcon="analytics" [size]="22"></svg>Analytics
+  </a>
+  <a class="tab tab--new" routerLink="/create-form">
+    <span class="tab__pill"><svg appIcon="plus" [size]="20"></svg></span>New form
+  </a>
+  <a class="tab" routerLink="/profile" routerLinkActive="tab--active" ariaCurrentWhenActive="page">
+    <svg appIcon="user" [size]="22"></svg>Account
+  </a>
+</nav>
+
+<app-toast />

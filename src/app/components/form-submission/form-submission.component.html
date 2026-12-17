@@ -1,83 +1,135 @@
-<div class="form-submission-container">
-  <header class="header">
-    <button type="button" class="back-button" (click)="goBack()" aria-label="Go back">
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
-        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-      </svg>
-    </button>
-    <h1>{{ form()?.name ?? 'Form Submission' }}</h1>
-    <img class="brand-mark" src="assets/images/logoIcon.svg" alt="" width="36" height="36" />
-  </header>
-
-  <main class="form-content">
+<div class="public-page">
+  <div class="public-column">
     @if (isLoading()) {
       <div class="loading-state" role="status">
         <div class="spinner" aria-hidden="true"></div>
         <p>Loading form...</p>
       </div>
     } @else if (loadError()) {
-      <div class="error-state">
+      <div class="card error-state">
         <app-alert [message]="loadError()" [retryable]="true" (retry)="retryLoad()" />
-        <button type="button" (click)="goBack()" class="back-link">Go Back</button>
+        <button type="button" class="btn btn-secondary" (click)="goBack()">
+          <svg appIcon="arrow-left"></svg>Go back
+        </button>
       </div>
     } @else if (form(); as f) {
-      @if (showSummary()) {
-        <section class="form-summary" aria-labelledby="summary-title">
-          <h2 class="summary-title" id="summary-title">Review Your Information</h2>
-          <p class="summary-instructions">Please review the information you've entered before submitting.</p>
-          <dl class="summary-content">
-            @for (item of summary(); track item.fieldId) {
-              <div class="summary-item">
-                <dt class="summary-label">{{ item.label }}</dt>
-                <dd class="summary-value">{{ item.value || 'Not provided' }}</dd>
-              </div>
-            }
-          </dl>
-        </section>
-      } @else {
-        <div class="form-instructions">
-          @if (f.description) {
-            <p>{{ f.description }}</p>
+      <div class="progress-row">
+        <ol class="steps" aria-label="Progress">
+          @if (showSummary()) {
+            <li class="step step--done">
+              <span class="step__dot"><svg appIcon="check" [size]="13"></svg></span>
+              <span class="step__label">Answer<span class="sr-only">, done</span></span>
+            </li>
+            <li class="step__line step__line--done" aria-hidden="true"></li>
+            <li class="step step--current" aria-current="step">
+              <span class="step__dot">2</span>Review &amp; submit
+            </li>
+          } @else {
+            <li class="step step--current" aria-current="step">
+              <span class="step__dot">1</span>Answer
+            </li>
+            <li class="step__line" aria-hidden="true"></li>
+            <li class="step">
+              <span class="step__dot">2</span>Review &amp; submit
+            </li>
           }
-          <p class="required-note">Fields marked with an asterisk (*) are required</p>
-        </div>
-      }
+        </ol>
+        @if (!showSummary() && questionCount() > 0) {
+          <span class="caption" data-testid="answered">{{ answeredCount() }} of {{ questionCount() }} answered</span>
+        }
+      </div>
 
       <form [formGroup]="responseForm()" (ngSubmit)="showSummary() ? submitForm() : continueToSummary()" novalidate>
-        <div class="form-sections" [hidden]="showSummary()">
-          @for (field of f.fields; track field.id) {
-            <app-dynamic-field
-              idPrefix="response"
-              [field]="field"
-              [control]="responseForm().controls[field.id!]"
-              [showErrors]="submitted()"
-            />
-          } @empty {
-            <p>This form has no questions yet.</p>
-          }
-        </div>
+        @if (showSummary()) {
+          <section class="review" aria-labelledby="summary-title">
+            <div class="review__intro">
+              <h1 class="review__title" id="summary-title" tabindex="-1">Review your answers</h1>
+              <p>{{ f.name }}. Check everything before you submit; nothing is sent until you confirm.</p>
+            </div>
+            <dl class="card summary-content">
+              @for (item of summary(); track item.fieldId) {
+                <div class="summary-row">
+                  <div class="summary-row__text">
+                    <dt>{{ item.number }} · {{ item.label }}</dt>
+                    <dd [class.not-answered]="!item.answered">{{ item.answered ? item.value : 'Not answered' }}</dd>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost summary-edit"
+                    [attr.aria-label]="(item.answered ? 'Edit ' : 'Answer ') + item.label"
+                    (click)="editAnswers(item.fieldId)"
+                  >
+                    {{ item.answered ? 'Edit' : 'Add' }}
+                  </button>
+                </div>
+              }
+            </dl>
 
-        @if (submitError()) {
-          <app-alert class="form-error" [message]="submitError()" />
-        }
+            @if (submitError()) {
+              <app-alert [message]="submitError()" />
+            }
 
-        <div class="form-footer">
-          <div class="powered-by">Powered by Formify</div>
-
-          @if (showSummary()) {
-            <div class="button-group">
-              <button type="button" class="edit-button" (click)="editAnswers()" [disabled]="isSubmitting()">
-                Edit Information
+            <div class="review__actions">
+              <button type="submit" class="btn btn-primary btn-lg" [disabled]="isSubmitting()">
+                <svg appIcon="check"></svg>{{ isSubmitting() ? 'Submitting...' : 'Confirm & Submit' }}
               </button>
-              <button type="submit" class="submit-button" [disabled]="isSubmitting()">
-                {{ isSubmitting() ? 'Submitting...' : 'Confirm & Submit' }}
+              <button type="button" class="btn btn-secondary btn-lg" (click)="editAnswers()" [disabled]="isSubmitting()">
+                Back to edit
               </button>
             </div>
-          } @else {
-            <button type="submit" class="submit-button" [disabled]="f.fields.length === 0">Continue</button>
-          }
+          </section>
+        }
+
+        <div class="card form-card" [hidden]="showSummary()">
+          <div class="form-card__bar" aria-hidden="true"></div>
+          <header class="form-card__header">
+            <h1 class="form-title">{{ f.name }}</h1>
+            @if (f.description) {
+              <p class="form-description">{{ f.description }}</p>
+            }
+            <div class="form-meta">
+              <span><svg appIcon="clock" [size]="16"></svg>About {{ estimatedMinutes() }} minute{{ estimatedMinutes() === 1 ? '' : 's' }}</span>
+              <span><svg appIcon="forms" [size]="16"></svg>{{ questionCount() }} question{{ questionCount() === 1 ? '' : 's' }}</span>
+              @if (questionCount() > 0) {
+                <span>{{ requiredNote() }}</span>
+              }
+            </div>
+          </header>
+
+          <div class="questions">
+            @for (field of f.fields; track field.id; let i = $index) {
+              <app-dynamic-field
+                idPrefix="response"
+                [attr.data-question]="field.id"
+                [number]="i + 1"
+                [field]="field"
+                [control]="responseForm().controls[field.id!]"
+                [showErrors]="submitted()"
+              />
+            } @empty {
+              <p class="hint">This form has no questions yet.</p>
+            }
+          </div>
+
+          <div class="form-card__footer">
+            @if (invalidCount() > 0) {
+              <p class="error-text footer-error" role="alert">
+                <svg appIcon="alert"></svg>
+                <span>
+                  {{ invalidCount() === 1 ? '1 question needs' : invalidCount() + ' questions need' }}
+                  an answer. Fix the highlighted {{ invalidCount() === 1 ? 'question' : 'questions' }} to continue.
+                </span>
+              </p>
+            }
+            <span class="caption">You can check every answer before you submit.</span>
+            <button type="submit" class="btn btn-primary btn-lg" [disabled]="f.fields.length === 0">
+              Review answers<svg appIcon="arrow-right"></svg>
+            </button>
+          </div>
         </div>
       </form>
     }
-  </main>
+
+    <a class="made-with" routerLink="/">Made with <app-wordmark [size]="14" /></a>
+  </div>
 </div>

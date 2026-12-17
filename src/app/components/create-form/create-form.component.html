@@ -1,211 +1,217 @@
-<div class="create-form-container">
-  <header class="form-header">
-    <div class="header-left">
-      <button type="button" class="back-button" (click)="goBack()" aria-label="Back to my forms">
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-        </svg>
-      </button>
-      <h1 class="form-title">{{ builder.controls.name.value || 'Untitled Form' }}</h1>
-      @if (builder.dirty && !successMessage()) {
-        <span class="unsaved-changes">(Unsaved changes)</span>
+<app-demo-notice />
+
+<header class="builder-header">
+  <button type="button" class="btn btn-ghost btn-icon" (click)="goBack()" aria-label="Back to my forms">
+    <svg appIcon="arrow-left"></svg>
+  </button>
+  <div class="builder-title">
+    <span class="caption">{{ isEditMode ? 'Editing form' : 'New form' }}</span>
+    <h1>{{ builder.controls.name.value || 'Untitled form' }}</h1>
+  </div>
+  <span class="builder-status caption">
+    @if (builder.dirty && !successMessage()) {
+      <span class="unsaved">Unsaved changes</span>
+    }
+    <span class="field-count"><svg appIcon="forms" [size]="16"></svg>{{ fields.length }} {{ fields.length === 1 ? 'field' : 'fields' }}</span>
+  </span>
+  <div class="builder-actions">
+    <button type="button" class="btn btn-ghost" (click)="goBack()">Cancel</button>
+    <button
+      type="button"
+      class="btn btn-primary publish-button"
+      (click)="saveForm()"
+      [disabled]="isSaving() || isLoading() || fields.length === 0"
+    >
+      <svg appIcon="check"></svg>
+      @if (isSaving()) {
+        Saving…
+      } @else {
+        {{ isEditMode ? 'Save changes' : 'Publish form' }}
+      }
+    </button>
+  </div>
+</header>
+
+<div class="builder-body" [formGroup]="builder">
+  <aside class="palette" aria-labelledby="palette-heading">
+    <h2 id="palette-heading">Add a field</h2>
+    <p class="caption">Click a field type to add it to the end of your form.</p>
+    <ul class="palette-list">
+      @for (item of palette; track item.type) {
+        <li>
+          <button type="button" class="element-item" [attr.data-type]="item.type" (click)="addField(item.type)">
+            <span class="element-icon"><svg [appIcon]="item.icon"></svg></span>
+            <span class="element-text">
+              <span class="element-label">{{ item.label }}</span>
+              <span class="element-hint">{{ item.hint }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </aside>
+
+  <section class="canvas" aria-label="Form">
+    <div class="messages" aria-live="polite">
+      @if (errorMessage()) {
+        <app-alert [message]="errorMessage()" />
+      }
+      @if (successMessage()) {
+        <app-alert type="success" [message]="successMessage()" />
+      }
+      @if (loadError()) {
+        <app-alert [message]="loadError()" [retryable]="true" (retry)="loadForm()" />
       }
     </div>
-    <div class="header-actions">
-      <button type="button" class="cancel-button" (click)="goBack()">Cancel</button>
-      <button
-        type="button"
-        class="publish-button"
-        (click)="saveForm()"
-        [disabled]="isSaving() || isLoading() || fields.length === 0"
-      >
-        @if (isSaving()) {
-          Saving…
-        } @else {
-          {{ isEditMode ? 'Save Changes' : 'Publish Form' }}
-        }
-      </button>
-    </div>
-  </header>
 
-  <div class="messages" aria-live="polite">
-    @if (errorMessage()) {
-      <app-alert [message]="errorMessage()" />
-    }
-    @if (successMessage()) {
-      <app-alert type="success" [message]="successMessage()" />
-    }
-    @if (loadError()) {
-      <app-alert [message]="loadError()" [retryable]="true" (retry)="loadForm()" />
-    }
-  </div>
-
-  <div class="form-builder-content" [formGroup]="builder">
-    <!-- Left panel: form settings and element palette -->
-    <aside class="form-settings-panel" aria-labelledby="settings-heading">
-      <h2 id="settings-heading">Form Settings</h2>
-
-      <div class="form-group">
-        <label for="formName">Form Name <span aria-hidden="true">*</span></label>
-        <input type="text" id="formName" formControlName="name" placeholder="Enter form name" required />
-      </div>
-
-      <div class="form-group">
-        <label for="formDescription">Description</label>
+    <div class="canvas-card">
+      <div class="canvas-card__bar" aria-hidden="true"></div>
+      <div class="canvas-card__intro">
+        <label class="sr-only" for="formName">Form name (required)</label>
+        <input id="formName" class="inline-input inline-input--title" type="text" formControlName="name" placeholder="Untitled form" required />
+        <label class="sr-only" for="formDescription">Description</label>
         <textarea
           id="formDescription"
+          class="inline-input inline-input--description"
           formControlName="description"
-          placeholder="Enter form description"
-          rows="4"
+          placeholder="Add a short description (optional)"
+          rows="2"
         ></textarea>
       </div>
 
-      <div class="formify-elements">
-        <h2>Formify Elements</h2>
-        @for (group of elementGroups; track group.title) {
-          <div class="element-category">
-            <h3>{{ group.title }}</h3>
-            <div class="element-items">
-              @for (item of group.items; track item.type) {
-                <button
-                  type="button"
-                  class="element-item"
-                  [attr.data-type]="item.type"
-                  (click)="addField(item.type)"
-                >
-                  <span class="element-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24"><path [attr.d]="item.icon" /></svg>
-                  </span>
-                  <span>{{ item.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
-        }
-      </div>
-    </aside>
-
-    <!-- Middle panel: the fields of the form -->
-    <section class="form-preview-panel" aria-label="Form fields">
-      <div class="form-preview-container" [class.empty]="fields.length === 0">
+      <div class="canvas-card__fields">
         @if (isLoading()) {
           <div class="loading-state" role="status">
             <div class="spinner" aria-hidden="true"></div>
             <p>Loading form...</p>
           </div>
         } @else if (fields.length === 0) {
-          <div class="empty-form-state">
-            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="#9e9e9e">
-              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-            </svg>
-            <p class="start-building">Start building your Formify form</p>
-            <p class="drag-drop-hint">Choose an element from the Formify Elements panel to add it</p>
+          <div class="empty-state">
+            <span class="empty-state__icon"><svg appIcon="text"></svg></span>
+            <h2 class="empty-state__title">Add your first field</h2>
+            <p class="empty-state__text">Pick a field type from the list. Most forms start with a name and an email.</p>
+            <div class="empty-state__actions">
+              <button type="button" class="btn btn-secondary" (click)="addField('text')"><svg appIcon="plus"></svg>Text field</button>
+              <button type="button" class="btn btn-secondary" (click)="addField('email')"><svg appIcon="plus"></svg>Email</button>
+            </div>
           </div>
         } @else {
           <ol class="form-fields">
             @for (group of fields.controls; track group; let i = $index) {
-              <li class="field-item">
-                <div class="field-content" [class.selected]="selectedIndex() === i">
+              @let type = group.controls.field_type.value;
+              <li class="field-item" [class.field-item--selected]="selectedIndex() === i">
+                @if (selectedIndex() === i) {
+                  <div class="field-editor" [formGroup]="group">
+                    <div class="editor-row">
+                      <div class="field editor-grow">
+                        <label class="label editor-label" for="fieldLabel">Question label · {{ typeLabels[type] }}</label>
+                        <input type="text" id="fieldLabel" class="input" formControlName="label" placeholder="Type the question" />
+                      </div>
+                      <label class="switch">
+                        <input type="checkbox" id="requiredField" role="switch" formControlName="required" />
+                        Required
+                      </label>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-icon delete-field"
+                        [attr.aria-label]="'Delete field: ' + (group.controls.label.value || 'Untitled field')"
+                        (click)="deleteField(i)"
+                      >
+                        <svg appIcon="trash"></svg>
+                      </button>
+                    </div>
+
+                    <div class="editor-row">
+                      <div class="field">
+                        <label class="label editor-label" for="fieldType">Field type</label>
+                        <select id="fieldType" class="input" formControlName="field_type" (change)="onTypeChange(group)">
+                          @for (item of palette; track item.type) {
+                            <option [value]="item.type">{{ item.label }}</option>
+                          }
+                        </select>
+                      </div>
+                      @if (usesPlaceholder(group)) {
+                        <div class="field editor-grow">
+                          <label class="label editor-label" for="placeholderText">Placeholder text</label>
+                          <input type="text" id="placeholderText" class="input" formControlName="placeholder" placeholder="Shown inside the empty box" />
+                        </div>
+                      }
+                    </div>
+
+                    @if (isChoice(group)) {
+                      <div class="field">
+                        <label class="label editor-label" for="fieldOptions">Options</label>
+                        <textarea
+                          id="fieldOptions"
+                          class="input"
+                          formControlName="options"
+                          placeholder="Option 1,Option 2,Option 3"
+                          rows="3"
+                          aria-describedby="fieldOptionsHelp"
+                        ></textarea>
+                        <p class="hint" id="fieldOptionsHelp">Separate options with commas.</p>
+                      </div>
+                    }
+
+                    <ng-container *ngTemplateOutlet="fieldPreview; context: { $implicit: group }" />
+
+                    <div class="editor-footer">
+                      <button type="button" class="btn btn-secondary btn-sm" (click)="closeEditor()">Done</button>
+                    </div>
+                  </div>
+                } @else {
                   <button
                     type="button"
                     class="field-select"
-                    [attr.aria-pressed]="selectedIndex() === i"
+                    [attr.data-field-index]="i"
+                    [attr.aria-label]="'Edit field ' + (i + 1) + ': ' + (group.controls.label.value || 'Untitled field')"
                     (click)="selectField(i)"
                   >
-                    <span class="field-type-icon" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24">
-                        <path [attr.d]="icons[group.controls.field_type.value]" />
-                      </svg>
-                    </span>
-                    <span class="field-info">
+                    <span class="field-head">
                       <span class="field-label">{{ group.controls.label.value || 'Untitled field' }}</span>
-                      <span class="field-type">
-                        {{ group.controls.field_type.value | titlecase }}
-                        @if (group.controls.required.value) {
-                          · Required
-                        }
-                      </span>
+                      <span class="field-meta">{{ typeLabels[type] }} · {{ group.controls.required.value ? 'Required' : 'Optional' }}</span>
                     </span>
+                    <ng-container *ngTemplateOutlet="fieldPreview; context: { $implicit: group }" />
                   </button>
-                  <button
-                    type="button"
-                    class="delete-button"
-                    [attr.aria-label]="'Delete field ' + group.controls.label.value"
-                    (click)="deleteField(i)"
-                  >
-                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
-                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
-                    </svg>
-                  </button>
-                </div>
+                }
               </li>
             }
           </ol>
 
           <button type="button" class="add-field-button" (click)="addField('text')">
-            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-            </svg>
-            <span>Add Field</span>
+            <svg appIcon="plus"></svg>Add a text field
           </button>
         }
       </div>
-    </section>
-
-    <!-- Right panel: settings of the selected field -->
-    @let selected = selectedIndex() >= 0 ? fields.at(selectedIndex()) : null;
-    @if (selected) {
-      <aside class="field-settings-panel" aria-labelledby="field-settings-heading" [formGroup]="selected">
-        <h2 id="field-settings-heading">Field Settings</h2>
-
-        <div class="form-group">
-          <label for="fieldLabel">Field Label</label>
-          <input type="text" id="fieldLabel" formControlName="label" placeholder="Enter field label" />
-        </div>
-
-        <div class="form-group">
-          <label for="fieldType">Field Type</label>
-          <select id="fieldType" formControlName="field_type" class="field-type-select" (change)="onTypeChange(selected)">
-            @for (type of fieldTypes; track type) {
-              <option [value]="type">{{ type | titlecase }}</option>
-            }
-          </select>
-        </div>
-
-        <div class="form-group toggle-row">
-          <label for="requiredField" class="toggle-label">Required Field</label>
-          <span class="toggle-switch">
-            <input type="checkbox" id="requiredField" role="switch" formControlName="required" />
-            <span class="toggle" aria-hidden="true"></span>
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="placeholderText">Placeholder Text</label>
-          <input type="text" id="placeholderText" formControlName="placeholder" placeholder="Enter your name" />
-        </div>
-
-        @if (isChoice(selected)) {
-          <div class="form-group">
-            <label for="fieldOptions">Options</label>
-            <textarea
-              id="fieldOptions"
-              formControlName="options"
-              placeholder="Option 1,Option 2,Option 3"
-              rows="4"
-              aria-describedby="fieldOptionsHelp"
-            ></textarea>
-            <small class="help-text" id="fieldOptionsHelp">Enter options separated by commas</small>
-          </div>
-        }
-
-        <button type="button" class="delete-field-button" (click)="deleteField(selectedIndex())">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
-          </svg>
-          Delete Field
-        </button>
-      </aside>
+    </div>
+    @if (fields.length > 0) {
+      <p class="canvas-hint caption">Select a field to edit its label, make it required or remove it.</p>
     }
-  </div>
+  </section>
 </div>
+
+<ng-template #fieldPreview let-group>
+  @let type = group.controls.field_type.value;
+  <span class="preview" aria-hidden="true">
+    @if (type === 'radio' || type === 'checkbox') {
+      @for (option of previewOptions(group); track $index) {
+        <span class="mock mock--option">
+          <span class="mock-mark" [class.mock-mark--radio]="type === 'radio'"></span>{{ option }}
+        </span>
+      } @empty {
+        <span class="mock mock--option"><span class="mock-mark"></span>{{ group.controls.label.value }}</span>
+      }
+    } @else {
+      <span class="mock" [class.mock--short]="type === 'date' || type === 'number'">
+        {{ previewText(group) }}
+        @if (type === 'dropdown') {
+          <svg appIcon="chevron-down"></svg>
+        } @else if (type === 'date') {
+          <svg appIcon="date"></svg>
+        } @else if (type === 'file') {
+          <svg appIcon="file"></svg>
+        }
+      </span>
+    }
+  </span>
+</ng-template>

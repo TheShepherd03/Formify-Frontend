@@ -7,6 +7,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { fullEmail } from '../../core/email';
 import { FormField, parseOptions } from '../../models/form.model';
 
 export type ScalarControl = FormControl<string | number | null>;
@@ -67,7 +68,7 @@ export function createFieldControl(field: FormField): FieldControl {
     validators.push(Validators.required);
   }
   if (field.field_type === 'email') {
-    validators.push(Validators.email);
+    validators.push(Validators.email, fullEmail);
   }
   return new FormControl<string | number | null>('', { validators });
 }
@@ -121,4 +122,47 @@ export function toDisplayValue(field: FormField, control: AbstractControl): stri
     return new Date(year, month - 1, day).toLocaleDateString();
   }
   return value;
+}
+
+/** Validation message for a field that says how to fix the problem. */
+export function fieldErrorMessage(field: FormField, control: AbstractControl): string {
+  if (control.hasError('email') || control.hasError('pattern')) {
+    return 'Enter a full email address, like name@example.com';
+  }
+  switch (fieldKind(field)) {
+    case 'checkbox-group':
+      return 'Select at least one option';
+    case 'single-checkbox':
+      return 'Tick the box to continue';
+    case 'radio':
+      return 'Choose one of the options';
+    case 'dropdown':
+      return 'Choose an option from the list';
+    case 'file':
+      return 'Choose a file to upload';
+    default:
+      break;
+  }
+  switch (field.field_type) {
+    case 'email':
+      return 'Enter your email address, like name@example.com';
+    case 'number':
+      return 'Enter a number, using digits only';
+    case 'date':
+      return 'Enter a date, or pick one from the calendar';
+    default:
+      return 'Type your answer in the box';
+  }
+}
+
+/** True when the respondent has given some answer (used for "3 of 5 answered"). */
+export function hasAnswer(field: FormField, control: AbstractControl): boolean {
+  switch (fieldKind(field)) {
+    case 'checkbox-group':
+      return (control.value as boolean[]).some(Boolean);
+    case 'single-checkbox':
+      return control.value === true;
+    default:
+      return control.value !== null && control.value !== undefined && String(control.value).trim() !== '';
+  }
 }

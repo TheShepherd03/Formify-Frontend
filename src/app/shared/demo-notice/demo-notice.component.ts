@@ -1,14 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
+import { IconComponent } from '../icon/icon.component';
 
-/** Small note shown only while signed in to the shared demo account. */
+/** Thin amber bar shown only while signed in to the shared demo account. */
 @Component({
   selector: 'app-demo-notice',
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isDemoUser()) {
       <p class="demo-notice" role="note">
-        You're using a shared demo account. Other visitors can see what you create here.
+        <svg appIcon="info" [size]="16"></svg>
+        <span>You're using a shared demo account. Other visitors can see what you create here.</span>
       </p>
     }
   `,
@@ -17,13 +20,19 @@ import { AuthService } from '../../services/auth.service';
       display: block;
     }
     .demo-notice {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--space-2);
       margin: 0;
-      padding: 6px 12px;
-      border-radius: var(--radius);
-      background-color: var(--color-primary-tint);
-      color: var(--color-primary-dark);
-      font-size: 13px;
-      text-align: center;
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-notice-bg);
+      color: var(--color-notice-text);
+      font-size: var(--fs-caption);
+      line-height: 20px;
+    }
+    .demo-notice .icon {
+      margin-top: 2px;
     }
   `,
 })

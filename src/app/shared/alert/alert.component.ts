@@ -31,33 +31,35 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       justify-content: space-between;
       gap: 8px 16px;
       padding: 12px 16px;
-      border-radius: var(--radius);
-      border-left: 4px solid currentColor;
-      font-size: 14px;
-    }
-    .alert--error {
-      color: #b71c1c;
-      background-color: #ffebee;
-    }
-    .alert--success {
-      color: #1b5e20;
-      background-color: #e8f5e9;
-    }
-    .alert__message {
-      margin: 0;
-      flex: 1 1 200px;
-    }
-    .alert__action {
-      padding: 6px 14px;
       border: 1px solid currentColor;
       border-radius: var(--radius);
-      background: transparent;
-      color: inherit;
-      font-weight: 500;
-      cursor: pointer;
+      font-size: var(--fs-small);
+      line-height: var(--lh-small);
     }
-    .alert__action:hover {
-      background-color: rgba(0, 0, 0, 0.05);
+    .alert--error {
+      border-color: var(--color-danger-border);
+      background: var(--color-danger-subtle);
+      color: var(--color-danger);
+    }
+    .alert--success {
+      border-color: var(--color-primary-border);
+      background: var(--color-success-subtle);
+      color: var(--color-primary-text);
+    }
+    .alert__message {
+      flex: 1 1 200px;
+      margin: 0;
+      font-weight: 500;
+    }
+    .alert__action {
+      min-height: var(--control-height);
+      padding: 0 14px;
+      border: 1px solid currentColor;
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      color: inherit;
+      font-weight: 600;
+      cursor: pointer;
     }
   `,
 })

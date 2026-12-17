@@ -45,6 +45,46 @@ describe('CreateFormComponent', () => {
     expect(component.hasUnsavedChanges()).toBeTrue();
   });
 
+  it('offers every field type in one palette list, each with a hint', async () => {
+    const { el } = await setup();
+    const items = [...el.querySelectorAll('.palette-list .element-item')];
+    expect(items.map((i) => i.getAttribute('data-type'))).toEqual([
+      'text',
+      'email',
+      'number',
+      'checkbox',
+      'radio',
+      'dropdown',
+      'date',
+      'file',
+    ]);
+    expect(items.every((i) => !!i.querySelector('.element-hint')?.textContent?.trim())).toBeTrue();
+    expect(el.textContent).toContain('Add your first field');
+  });
+
+  it('edits only the selected field and shows the others as a preview', async () => {
+    const { fixture, el } = await setup('f1');
+    http.expectOne(`${TEST_API}/forms/f1/with-fields`).flush(SAMPLE_FORM);
+    await fixture.whenStable();
+
+    expect(el.querySelector('.field-editor')).toBeNull();
+    const fieldButtons = el.querySelectorAll<HTMLButtonElement>('.field-select');
+    expect(fieldButtons.length).toBe(4);
+    expect(fieldButtons[2].textContent).toContain('Radio · Optional');
+    expect(fieldButtons[2].textContent).toContain('Green');
+
+    fieldButtons[1].click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('.field-editor').length).toBe(1);
+    expect(el.querySelector('.field-item--selected')).not.toBeNull();
+    expect(el.querySelector<HTMLInputElement>('#fieldLabel')!.value).toBe('Email');
+    expect(el.querySelector<HTMLInputElement>('#requiredField')!.checked).toBeTrue();
+
+    el.querySelector<HTMLButtonElement>('.delete-field')!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('.field-item').length).toBe(3);
+  });
+
   it('publishes a new form with ordered fields', async () => {
     const { fixture, el } = await setup();
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
@@ -93,7 +133,7 @@ describe('CreateFormComponent', () => {
 
     expect(el.querySelector<HTMLInputElement>('#formName')!.value).toBe('Customer feedback');
     expect(el.querySelectorAll('.field-item').length).toBe(4);
-    expect(el.querySelector('.publish-button')!.textContent).toContain('Save Changes');
+    expect(el.querySelector('.publish-button')!.textContent).toContain('Save changes');
 
     el.querySelector<HTMLButtonElement>('.publish-button')!.click();
     const patch = http.expectOne(`${TEST_API}/forms/f1`);

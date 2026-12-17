@@ -1,90 +1,78 @@
-<main class="auth-container">
-  <img class="auth-logo" src="assets/images/logoIcon.svg" alt="Formify" width="203" height="206" />
-  <h1 class="sr-only">Sign up</h1>
-  <p class="subtitle">Create your account to get started</p>
+<main class="auth">
+  <div class="auth-card">
+    <a class="auth-brand" routerLink="/"><app-wordmark [size]="26" /></a>
+    <h1 class="auth-title">Sign up</h1>
+    <p class="auth-subtitle">Create your account to get started</p>
 
-  <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
-    <div class="form-group">
-      <label class="sr-only" for="signup-email">Email address</label>
-      <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z" />
-      </svg>
-      <input
-        id="signup-email"
-        type="email"
-        formControlName="email"
-        placeholder="Your email address"
-        autocomplete="email"
-        [class.invalid]="isInvalid('email')"
-        [attr.aria-invalid]="isInvalid('email')"
-        [attr.aria-describedby]="isInvalid('email') ? 'signup-email-error' : null"
-      />
-    </div>
-    @if (isInvalid('email')) {
-      <p class="field-error" id="signup-email-error">Please enter a valid email address.</p>
-    }
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+      <div class="field">
+        <label class="label" for="signup-email">Email address</label>
+        <input
+          id="signup-email"
+          class="input"
+          type="email"
+          formControlName="email"
+          placeholder="name@example.com"
+          autocomplete="email"
+          [attr.aria-invalid]="isInvalid('email')"
+          [attr.aria-describedby]="isInvalid('email') ? 'signup-email-error' : null"
+        />
+        @if (isInvalid('email')) {
+          <p class="error-text" id="signup-email-error">Enter a full email address, like name@example.com</p>
+        }
+      </div>
 
-    <div class="form-group">
-      <label class="sr-only" for="signup-password">Password</label>
-      <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" />
-      </svg>
-      <input
-        id="signup-password"
-        type="password"
-        formControlName="password"
-        placeholder="Enter your password"
-        autocomplete="new-password"
-        [class.invalid]="isInvalid('password')"
-        [attr.aria-invalid]="isInvalid('password')"
-        aria-describedby="signup-password-hint"
-      />
-    </div>
-    <p class="field-hint" id="signup-password-hint" [class.field-error]="isInvalid('password')">
-      At least 6 characters.
-    </p>
+      <div class="field">
+        <label class="label" for="signup-password">Password</label>
+        <input
+          id="signup-password"
+          class="input"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [attr.aria-invalid]="isInvalid('password')"
+          aria-describedby="signup-password-hint"
+        />
+        <p class="hint" id="signup-password-hint" [class.error-text]="isInvalid('password')">
+          Use at least 6 characters.
+        </p>
+      </div>
 
-    <div class="form-group">
-      <label class="sr-only" for="signup-confirm">Confirm password</label>
-      <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" />
-      </svg>
-      <input
-        id="signup-confirm"
-        type="password"
-        formControlName="confirmPassword"
-        placeholder="Confirm your password"
-        autocomplete="new-password"
-        [class.invalid]="passwordMismatch"
-        [attr.aria-invalid]="passwordMismatch"
-        [attr.aria-describedby]="passwordMismatch ? 'signup-confirm-error' : null"
-      />
-    </div>
-    @if (passwordMismatch) {
-      <p class="field-error" id="signup-confirm-error">Passwords do not match.</p>
-    }
+      <div class="field">
+        <label class="label" for="signup-confirm">Confirm password</label>
+        <input
+          id="signup-confirm"
+          class="input"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          [attr.aria-invalid]="passwordMismatch"
+          [attr.aria-describedby]="passwordMismatch ? 'signup-confirm-error' : null"
+        />
+        @if (passwordMismatch) {
+          <p class="error-text" id="signup-confirm-error">The passwords don't match. Type the same password twice.</p>
+        }
+      </div>
 
-    <div class="checkbox-group">
-      <label class="checkbox-container">
+      <label class="option-card terms">
         <input type="checkbox" formControlName="agreeTerms" />
-        <span class="checkmark" aria-hidden="true"></span>
-        <span class="checkbox-label">I agree with Terms &amp; Conditions</span>
+        <span>I agree with Terms &amp; Conditions</span>
       </label>
+
+      @if (errorMessage()) {
+        <app-alert [message]="errorMessage()" />
+      }
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="signupForm.invalid || isLoading()">
+        {{ isLoading() ? 'Creating account…' : 'Sign Up' }}
+      </button>
+    </form>
+
+    <div class="demo-section">
+      <p class="demo-divider" aria-hidden="true"><span>or</span></p>
+      <app-demo-button hint="Just looking? Explore a ready-made account first." />
     </div>
 
-    @if (errorMessage()) {
-      <app-alert class="form-alert" [message]="errorMessage()" />
-    }
-
-    <button type="submit" class="auth-button" [disabled]="signupForm.invalid || isLoading()">
-      {{ isLoading() ? 'Creating account…' : 'Sign Up' }}
-    </button>
-  </form>
-
-  <div class="demo-section">
-    <p class="demo-divider" aria-hidden="true"><span>or</span></p>
-    <app-demo-button hint="Just looking? Explore a ready-made account first." />
+    <p class="auth-footer">Already registered? <a routerLink="/auth/login">Log In</a></p>
   </div>
-
-  <p class="auth-footer">Already registered? <a routerLink="/auth/login">Log In</a></p>
 </main>

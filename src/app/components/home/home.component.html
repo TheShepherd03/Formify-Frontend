@@ -1,183 +1,239 @@
-<div class="home-container">
-  <header class="header">
-    <div class="left-section"></div>
-    <h1 class="logo">
-      <img src="assets/images/formifyWordLogo.svg" alt="Formify" />
-    </h1>
-    <div class="right-section">
-      <app-header />
-    </div>
-    <app-demo-notice class="header-notice" />
-  </header>
-
-  <main>
-    <h2 class="sr-only">Your forms</h2>
-    <div class="search-container" role="search">
-      <div class="search-bar">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#757575">
-          <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-        </svg>
-        <label class="sr-only" for="form-search">Search your forms</label>
-        <input
-          id="form-search"
-          type="search"
-          placeholder="Search your Formify forms..."
-          [value]="searchQuery()"
-          (input)="onSearch($event)"
-        />
-      </div>
-    </div>
-
-    <div class="status-region" aria-live="polite">
-      @if (notice()) {
-        <app-alert type="success" [message]="notice()" />
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Forms</h1>
+      @if (!isLoading() && !loadError()) {
+        <p class="page-subtitle" data-testid="forms-summary">{{ summary() }}</p>
       }
     </div>
-    @if (actionError()) {
-      <app-alert class="page-alert" [message]="actionError()" />
-    }
+    <div class="search" role="search">
+      <label class="sr-only" for="form-search">Search your forms</label>
+      <svg appIcon="search"></svg>
+      <input
+        id="form-search"
+        class="input"
+        type="search"
+        placeholder="Search your forms"
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
 
-    @if (isLoading()) {
-      <div class="loading-state" role="status">
-        <div class="spinner" aria-hidden="true"></div>
-        <p>Loading forms...</p>
-      </div>
-    } @else if (loadError()) {
-      <app-alert class="page-alert" [message]="loadError()" [retryable]="true" (retry)="loadForms()" />
-    } @else {
-      <ul class="forms-container">
-        @for (form of filteredForms(); track form.id) {
-          <li class="form-card" (click)="openPreview(form.id!)">
-            <div class="form-header">
-              <h3>
-                <button type="button" class="form-title" (click)="openPreview(form.id!); $event.stopPropagation()">
-                  {{ form.name }}
-                </button>
-              </h3>
-            </div>
-            <p class="form-description">{{ form.description || 'No description' }}</p>
-            <p class="form-meta">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#757575">
-                <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" />
-                <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
-              </svg>
-              <span>Created {{ form.created_at | date: 'MMM y' }}</span>
-            </p>
-            <div class="form-actions" (click)="$event.stopPropagation()">
-              <button type="button" class="edit-button" (click)="editForm(form.id!)" [attr.aria-label]="'Edit ' + form.name">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                </svg>
-                <span aria-hidden="true">Edit</span>
-              </button>
-              <button type="button" class="analytics-button" (click)="viewAnalytics(form.id!)" [attr.aria-label]="'Analytics for ' + form.name">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
-                </svg>
-                <span aria-hidden="true">Analytics</span>
-              </button>
-              <button type="button" class="share-button" (click)="shareForm(form.id!)" [attr.aria-label]="'Copy share link for ' + form.name">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a2.99 2.99 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z" />
-                </svg>
-                <span aria-hidden="true">Share</span>
-              </button>
-              <button type="button" class="delete-button" (click)="deleteForm(form.id!)" [attr.aria-label]="'Delete ' + form.name">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
-                </svg>
-                <span aria-hidden="true">Delete</span>
-              </button>
-            </div>
-          </li>
-        } @empty {
-          <li class="empty-state">
-            <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="#E0E0E0">
-              <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-            </svg>
-            @if (searchQuery()) {
-              <p>No forms match "{{ searchQuery() }}".</p>
-            } @else {
-              <p>No forms found. Create your first form!</p>
-            }
-          </li>
-        }
-      </ul>
-    }
-  </main>
-
-  @if (previewOpen()) {
-    <div class="modal-overlay" (click)="closePreview()"></div>
-    <section class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
-      <div class="preview-header">
-        <button #closeButton type="button" class="close-button" aria-label="Close preview" (click)="closePreview()">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-        <h2 id="preview-title">Form Preview</h2>
-      </div>
-
-      <div class="preview-content">
-        @if (previewLoading()) {
-          <div class="loading-state" role="status">
-            <div class="spinner" aria-hidden="true"></div>
-            <p>Loading form preview...</p>
-          </div>
-        } @else if (previewError()) {
-          <app-alert class="preview-error" [message]="previewError()" />
-        } @else if (preview(); as p) {
-          <div class="form-preview">
-            <header class="form-preview-header">
-              <h3>{{ p.form.name }}</h3>
-            </header>
-
-            <div class="form-preview-content">
-              <div class="form-instructions">
-                <p>{{ p.form.description || 'Please complete this form.' }}</p>
-                <p class="required-note">Fields marked with an asterisk (*) are required</p>
-              </div>
-
-              @for (field of p.form.fields; track field.id) {
-                <app-dynamic-field idPrefix="preview" [field]="field" [control]="p.controls.controls[field.id!]" />
-              } @empty {
-                <p class="required-note">This form has no fields yet.</p>
-              }
-
-              <div class="preview-footer">
-                <div class="powered-by">Powered by Formify</div>
-                <div class="preview-actions">
-                  <button type="button" class="share-preview-button" (click)="shareForm(p.form.id!)">Share Form</button>
-                  <button type="button" class="edit-preview-button" (click)="editForm(p.form.id!)">Edit Form</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        }
+  @if (isLoading()) {
+    <div class="loading-state" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading forms...</p>
+    </div>
+  } @else if (loadError()) {
+    <app-alert [message]="loadError()" [retryable]="true" (retry)="loadForms()" />
+  } @else if (forms().length === 0) {
+    <section class="card empty-state">
+      <span class="empty-state__icon"><svg appIcon="file-plus"></svg></span>
+      <h2 class="empty-state__title">No forms yet</h2>
+      <p class="empty-state__text">Build a form, publish it, then share the link to start collecting responses.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn-primary" routerLink="/create-form"><svg appIcon="plus"></svg>Create your first form</a>
       </div>
     </section>
+  } @else if (filteredForms().length === 0) {
+    <section class="card empty-state">
+      <span class="empty-state__icon"><svg appIcon="search"></svg></span>
+      <h2 class="empty-state__title">No forms match “{{ searchQuery() }}”</h2>
+      <p class="empty-state__text">Check the spelling, or search for a word from the form's description.</p>
+      <div class="empty-state__actions">
+        <button type="button" class="btn btn-secondary" (click)="clearSearch()">Clear search</button>
+      </div>
+    </section>
+  } @else if (isPhone()) {
+    <ul class="form-cards">
+      @for (form of filteredForms(); track form.id) {
+        <li class="form-card form-item">
+          <div class="form-card__text">
+            <h2 class="form-card__title">
+              <button type="button" class="form-name" (click)="openPreview(form.id!)">{{ form.name }}</button>
+            </h2>
+            @if (form.description) {
+              <p class="form-description">{{ form.description }}</p>
+            }
+          </div>
+          <p class="form-card__stats">
+            @if (form.response_count === undefined) {
+              <span class="caption">Created {{ form.created_at | date: 'MMM y' }}</span>
+            } @else if (form.response_count > 0) {
+              <span class="chip">{{ responsesLabel(form) }}</span>
+              @if (form.last_response_at) {
+                <span class="caption">Last on {{ form.last_response_at | date: 'd MMM' }}</span>
+              }
+            } @else {
+              <span class="chip chip-muted">No responses yet</span>
+              <span class="caption">Share the link to start</span>
+            }
+          </p>
+          <div class="form-card__actions">
+            <a class="btn btn-secondary" [routerLink]="['/create-form', form.id]" [attr.aria-label]="'Edit ' + form.name">Edit</a>
+            <a class="btn btn-secondary" [routerLink]="['/analytics', form.id]" [attr.aria-label]="'Analytics for ' + form.name">Analytics</a>
+            <button type="button" class="btn btn-ghost btn-icon" [attr.aria-label]="'Share ' + form.name" (click)="shareForm(form)">
+              <svg appIcon="link"></svg>
+            </button>
+            <ng-container *ngTemplateOutlet="rowMenu; context: { $implicit: form }" />
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="table-card">
+      <table class="forms-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-form">Form</th>
+            <th scope="col" class="col-responses">Responses</th>
+            <th scope="col" class="col-created">Created</th>
+            <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (form of filteredForms(); track form.id) {
+            <tr class="form-row form-item">
+              <th scope="row">
+                <button type="button" class="form-name" (click)="openPreview(form.id!)">{{ form.name }}</button>
+                @if (form.description) {
+                  <p class="form-description">{{ form.description }}</p>
+                }
+              </th>
+              <td>
+                @if (form.response_count === undefined) {
+                  <span class="count count--muted" aria-hidden="true">–</span>
+                  <span class="sr-only">Not available</span>
+                } @else {
+                  <span class="count" [class.count--muted]="form.response_count === 0">{{ form.response_count }}</span>
+                  <span class="caption">
+                    @if (form.response_count > 0 && form.last_response_at) {
+                      Last on {{ form.last_response_at | date: 'd MMM y' }}
+                    } @else {
+                      No responses yet
+                    }
+                  </span>
+                }
+              </td>
+              <td class="created">{{ form.created_at | date: 'MMM y' }}</td>
+              <td>
+                <div class="row-actions">
+                  <a class="btn btn-secondary btn-sm" [routerLink]="['/create-form', form.id]" [attr.aria-label]="'Edit ' + form.name">
+                    <svg appIcon="edit"></svg>Edit
+                  </a>
+                  <a class="btn btn-ghost btn-sm" [routerLink]="['/analytics', form.id]" [attr.aria-label]="'Analytics for ' + form.name">
+                    <svg appIcon="analytics"></svg><span class="btn-label">Analytics</span>
+                  </a>
+                  <button type="button" class="btn btn-ghost btn-sm" [attr.aria-label]="'Share ' + form.name" (click)="shareForm(form)">
+                    <svg appIcon="link"></svg><span class="btn-label">Share</span>
+                  </button>
+                  <ng-container *ngTemplateOutlet="rowMenu; context: { $implicit: form }" />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 
-  <nav class="bottom-nav" aria-label="Primary">
-    <a class="nav-item" routerLink="/home" aria-current="page" aria-label="My forms">
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2">
-        <path d="M3 11L12 3l9 8" />
-        <path d="M5 11v10h14V11" />
-      </svg>
+  @if (!isLoading() && !loadError() && forms().length > 0) {
+    <a class="new-form-tile" routerLink="/create-form">
+      <span class="new-form-tile__icon"><svg appIcon="plus" [size]="22"></svg></span>
+      <span class="new-form-tile__text">
+        <span class="new-form-tile__title">Create a new form</span>
+        <span class="caption">Start from a blank canvas, add fields, then publish and share the link.</span>
+      </span>
     </a>
-    <div class="nav-item">
-      <a class="icon-btn add-btn" routerLink="/create-form" aria-label="Create form">
-        <span class="add-icon" aria-hidden="true"></span>
-        <span class="btn-txt" aria-hidden="true">Create Form</span>
-      </a>
-    </div>
-    <a class="nav-item uiverse" routerLink="/profile" [attr.aria-label]="'Profile (' + userEmail() + ')'">
-      <span class="tooltip" aria-hidden="true">{{ userEmail() }}</span>
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2">
-        <circle cx="12" cy="7" r="5" />
-        <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
-      </svg>
-    </a>
-  </nav>
+  }
 </div>
+
+<ng-template #rowMenu let-form>
+  <div class="row-menu">
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm btn-icon"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="menuFor() === form.id"
+      [attr.aria-controls]="menuFor() === form.id ? 'menu-' + form.id : null"
+      [attr.aria-label]="'More actions for ' + form.name"
+      (click)="toggleMenu(form.id, $event)"
+    >
+      <svg appIcon="more"></svg>
+    </button>
+    @if (menuFor() === form.id) {
+      <div class="menu" role="menu" [id]="'menu-' + form.id" [attr.aria-label]="'More actions for ' + form.name" (keydown)="onMenuKeydown($event)">
+        <button type="button" class="menu-item menu-item--danger" role="menuitem" (click)="askDelete(form)">
+          <svg appIcon="trash"></svg>Delete form…
+        </button>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<dialog #deleteDialog class="dialog" aria-labelledby="delete-title" aria-describedby="delete-text" (close)="onDeleteDialogClose()">
+  @if (deleteTarget(); as target) {
+    <div class="dialog__body">
+      <h2 class="dialog__title" id="delete-title">Delete “{{ target.name }}”?</h2>
+      <p class="dialog__text" id="delete-text">
+        The form
+        @if (target.response_count) {
+          and its {{ responsesLabel(target) }}
+        }
+        will be removed for good, and its share link will stop working. This can't be undone.
+      </p>
+      @if (deleteError()) {
+        <app-alert [message]="deleteError()" />
+      }
+    </div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn-secondary" autofocus (click)="cancelDelete()">Cancel</button>
+      <button type="button" class="btn btn-danger" [disabled]="isDeleting()" (click)="confirmDelete()">
+        <svg appIcon="trash"></svg>{{ isDeleting() ? 'Deleting…' : 'Delete form' }}
+      </button>
+    </div>
+  }
+</dialog>
+
+@if (previewOpen()) {
+  <div class="modal-overlay" (click)="closePreview()"></div>
+  <section class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="preview-header">
+      <h2 id="preview-title">Form preview</h2>
+      <button #closeButton type="button" class="btn btn-ghost btn-icon" aria-label="Close preview" (click)="closePreview()">
+        <svg appIcon="close"></svg>
+      </button>
+    </div>
+
+    <div class="preview-content">
+      @if (previewLoading()) {
+        <div class="loading-state" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading form preview...</p>
+        </div>
+      } @else if (previewError()) {
+        <app-alert [message]="previewError()" />
+      } @else if (preview(); as p) {
+        <h3 class="preview-form-title">{{ p.form.name }}</h3>
+        @if (p.form.description) {
+          <p class="preview-form-description">{{ p.form.description }}</p>
+        }
+        <div class="preview-fields">
+          @for (field of p.form.fields; track field.id; let i = $index) {
+            <app-dynamic-field idPrefix="preview" [number]="i + 1" [field]="field" [control]="p.controls.controls[field.id!]" />
+          } @empty {
+            <p class="hint">This form has no fields yet.</p>
+          }
+        </div>
+      }
+    </div>
+
+    @if (preview(); as p) {
+      <div class="preview-footer">
+        <button type="button" class="btn btn-secondary" (click)="shareForm(p.form)"><svg appIcon="link"></svg>Share</button>
+        <button type="button" class="btn btn-primary" (click)="editForm(p.form.id!)"><svg appIcon="edit"></svg>Edit form</button>
+      </div>
+    }
+  </section>
+}

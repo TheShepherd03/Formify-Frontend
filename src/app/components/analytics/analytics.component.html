@@ -1,120 +1,181 @@
-<main class="analytics-container">
-  <div class="analytics-header">
-    <div class="title-row">
-      <button type="button" class="back-button" (click)="goHome()" aria-label="Back to my forms">
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 12H5" />
-          <path d="M12 19l-7-7 7-7" />
-        </svg>
-      </button>
-      <h1>Form Analytics</h1>
-    </div>
+<div class="page analytics">
+  <div class="title-block">
+    <a class="back-link" routerLink="/home"><svg appIcon="arrow-left" [size]="16"></svg>All forms</a>
+    <h1 class="page-title">
+      @if (selectedForm(); as form) {
+        {{ form.name }} analytics
+      } @else {
+        Analytics
+      }
+    </h1>
+  </div>
 
-    <div class="form-controls">
-      <div class="form-selector">
-        <label for="formSelect">Form</label>
-        <select id="formSelect" (change)="onFormChange($event)" [disabled]="forms().length === 0">
+  @if (formsError()) {
+    <app-alert [message]="formsError()" />
+  }
+
+  @if (formsLoaded() && forms().length === 0) {
+    <section class="card empty-state">
+      <span class="empty-state__icon"><svg appIcon="analytics"></svg></span>
+      <h2 class="empty-state__title">No forms to analyse yet</h2>
+      <p class="empty-state__text">Create a form and share its link. Responses show up here as they arrive.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn-primary" routerLink="/create-form"><svg appIcon="plus"></svg>Create a form</a>
+      </div>
+    </section>
+  } @else {
+    <div class="card filter-bar">
+      <div class="field filter-form">
+        <label class="label" for="formSelect">Form</label>
+        <select id="formSelect" class="input" (change)="onFormChange($event)" [disabled]="forms().length === 0">
           @for (form of forms(); track form.id) {
             <option [value]="form.id" [selected]="form.id === selectedFormId()">{{ form.name }}</option>
           }
         </select>
       </div>
-
-      <div class="date-filter">
-        <label for="startDate">From</label>
-        <input type="date" id="startDate" [value]="startDate()" (change)="onDateChange('start', $event)" />
-        <label for="endDate">To</label>
-        <input type="date" id="endDate" [value]="endDate()" (change)="onDateChange('end', $event)" />
+      <div class="field filter-date">
+        <label class="label" for="startDate">From</label>
+        <input type="date" id="startDate" class="input" [value]="startDate()" (change)="onDateChange('start', $event)" />
       </div>
-
-      <button type="button" class="export-btn" (click)="exportToCsv()" [disabled]="totalSubmissions() === 0">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
-        </svg>
-        Export to CSV
+      <div class="field filter-date">
+        <label class="label" for="endDate">To</label>
+        <input type="date" id="endDate" class="input" [value]="endDate()" (change)="onDateChange('end', $event)" />
+      </div>
+      <span class="filter-spacer"></span>
+      <button type="button" class="btn btn-secondary" (click)="exportToCsv()" [disabled]="totalSubmissions() === 0">
+        <svg appIcon="download"></svg>Export to CSV
       </button>
     </div>
-  </div>
 
-  @if (formsError()) {
-    <app-alert class="page-alert" [message]="formsError()" />
-  }
-
-  @if (isLoading()) {
-    <div class="loading-state" role="status">
-      <div class="spinner" aria-hidden="true"></div>
-      <p>Loading analytics data...</p>
-    </div>
-  } @else if (error()) {
-    <app-alert class="page-alert" [message]="error()" [retryable]="true" (retry)="retry()" />
-  } @else if (!selectedFormId()) {
-    @if (!formsError()) {
-      <div class="no-data-message">
-        <p>You don't have any forms yet. Create one to start collecting responses.</p>
+    @if (isLoading()) {
+      <div class="loading-state" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading analytics data...</p>
       </div>
-    }
-  } @else {
-    <div class="analytics-content">
-      <section class="metrics-container" aria-label="Key metrics">
-        <div class="metric-card">
-          <div class="metric-value" data-testid="metric-total">{{ totalSubmissions() }}</div>
-          <div class="metric-label">Total Submissions</div>
+    } @else if (error()) {
+      <app-alert [message]="error()" [retryable]="true" (retry)="retry()" />
+    } @else if (selectedFormId()) {
+      <section class="metrics" aria-label="Key metrics">
+        <div class="card metric">
+          <span class="metric-label">Total submissions</span>
+          <span class="metric-value" data-testid="metric-total">{{ totalSubmissions() }}</span>
+          <span class="caption">{{ busiestContext() }}</span>
         </div>
-        <div class="metric-card">
-          <div class="metric-value">{{ completionRate() | number: '1.0-1' }}%</div>
-          <div class="metric-label">Completion Rate</div>
+        <div class="card metric">
+          <span class="metric-label">Completion rate</span>
+          <span class="metric-value">{{ completionRate() | number: '1.0-1' }}%</span>
+          <div class="track" role="img" [attr.aria-label]="(completionRate() | number: '1.0-1') + ' percent of fields answered'">
+            <span [style.width.%]="completionRate()"></span>
+          </div>
+          <span class="caption">Share of all fields answered across submissions.</span>
         </div>
-        <div class="metric-card">
-          <div class="metric-value">{{ averageFieldsPerSubmission() | number: '1.0-1' }}</div>
-          <div class="metric-label">Avg. Fields per Submission</div>
+        <div class="card metric">
+          <span class="metric-label">Avg. fields per submission</span>
+          <span class="metric-value">
+            {{ averageFieldsPerSubmission() | number: '1.0-1' }}
+            <span class="metric-of">of {{ fields().length }}</span>
+          </span>
+          <span class="caption">{{ skipContext() }}</span>
         </div>
       </section>
 
       @if (submissions().length === 0) {
-        <div class="no-data-message">
-          <p>No submissions found for the selected form and date range.</p>
-        </div>
-      } @else {
-        <div class="charts-container">
-          <div class="chart-row">
-            <section class="chart-card">
-              <h2>Submissions Over Time</h2>
-              <div class="chart-wrapper">
-                <canvas #timelineCanvas aria-label="Line chart of submissions per day" role="img"></canvas>
-              </div>
-            </section>
-            <section class="chart-card">
-              <h2>Field Completion Rates</h2>
-              <div class="chart-wrapper">
-                <canvas #completionCanvas aria-label="Bar chart of completion rate per field" role="img"></canvas>
-              </div>
-            </section>
+        <section class="card empty-state">
+          <span class="empty-state__icon"><svg appIcon="analytics"></svg></span>
+          <h2 class="empty-state__title">No submissions in this range</h2>
+          <p class="empty-state__text">Try a wider date range, or share the form link to collect responses.</p>
+          <div class="empty-state__actions">
+            <button type="button" class="btn btn-secondary" (click)="shareForm()"><svg appIcon="link"></svg>Share</button>
           </div>
+        </section>
+      } @else {
+        <section class="card chart-card">
+          <div class="chart-card__head chart-card__head--row">
+            <h2 class="section-title">Submissions over time</h2>
+            <span class="caption">Per day · {{ daily().length }} {{ daily().length === 1 ? 'day' : 'days' }}</span>
+          </div>
+          <div class="timeline-scroll">
+            <div class="timeline" [style.min-width.px]="daily().length > 31 ? daily().length * 14 : null">
+              <canvas #timelineCanvas role="img" [attr.aria-label]="timelineLabel()"></canvas>
+            </div>
+          </div>
+        </section>
 
-          @if (choiceFields().length > 0) {
-            <section class="chart-card">
-              <h2>Response Distribution</h2>
-              <div class="distribution-charts-container">
-                @for (field of choiceFields(); track field.id) {
-                  <div class="chart-container">
-                    <h3>{{ field.label }}</h3>
-                    <div class="chart-wrapper chart-wrapper--pie">
-                      <canvas #distributionCanvas role="img" [attr.aria-label]="'Pie chart of answers to ' + field.label"></canvas>
+        <div class="chart-grid">
+          <section class="card chart-card">
+            <div class="chart-card__head">
+              <h2 class="section-title">Field completion</h2>
+              <span class="caption">How often each field was answered · {{ totalSubmissions() }} {{ totalSubmissions() === 1 ? 'submission' : 'submissions' }}</span>
+            </div>
+            <ul class="bars">
+              @for (item of fieldCompletion(); track item.field.id) {
+                <li class="bar" [class.bar--low]="item.low">
+                  <div class="bar__text">
+                    <span>{{ item.field.label }}</span>&ngsp;
+                    <b>
+                      {{ item.rate | number: '1.0-0' }}%
+                      @if (item.low) {
+                        <span class="sr-only">(often skipped)</span>
+                      }
+                    </b>
+                  </div>
+                  <div class="track" aria-hidden="true"><span [style.width.%]="item.rate"></span></div>
+                </li>
+              }
+            </ul>
+            <p class="caption">Fields answered less than {{ lowCompletion }}% of the time are shown in amber.</p>
+          </section>
+
+          @for (card of choiceCards(); track card.field.id) {
+            <section class="card chart-card" [attr.data-choice-kind]="card.kind">
+              <div class="chart-card__head">
+                <h2 class="section-title">{{ card.field.label }}</h2>
+                <span class="caption">{{ card.caption }}</span>
+              </div>
+              @if (card.kind === 'single') {
+                <div class="donut-row">
+                  <div class="donut">
+                    <canvas #donutCanvas aria-hidden="true" width="168" height="168"></canvas>
+                    <div class="donut__centre" aria-hidden="true">
+                      <span class="donut__value">{{ card.answered }}</span>
+                      <span class="caption">{{ card.answered === 1 ? 'answer' : 'answers' }}</span>
                     </div>
                   </div>
-                }
-              </div>
+                  <ul class="legend">
+                    @for (row of card.rows; track row.label) {
+                      <li>
+                        <span class="legend__swatch" [style.background]="row.colour"></span>
+                        <span class="legend__label">{{ row.label }}</span>&ngsp;
+                        <b>{{ row.count }}</b>&ngsp;
+                        <span class="caption legend__pct">{{ row.percent | number: '1.0-0' }}%</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              } @else {
+                <ul class="bars">
+                  @for (row of card.rows; track row.label) {
+                    <li class="bar">
+                      <div class="bar__text">
+                        <span>{{ row.label }}</span>&ngsp;
+                        <span><b>{{ row.count }}</b>&ngsp;<span class="caption">· {{ row.percent | number: '1.0-0' }}%</span></span>
+                      </div>
+                      <div class="track" aria-hidden="true"><span [style.width.%]="row.percent"></span></div>
+                    </li>
+                  }
+                </ul>
+              }
             </section>
           }
         </div>
 
-        <section class="responses-table-container">
-          <h2>Individual Responses</h2>
+        <section class="card responses">
+          <h2 class="section-title">Individual responses</h2>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Individual responses">
             <table class="responses-table">
               <thead>
                 <tr>
-                  <th scope="col">Submission Date</th>
+                  <th scope="col">Submitted</th>
                   @for (field of fields(); track field.id) {
                     <th scope="col">{{ field.label }}</th>
                   }
@@ -123,9 +184,9 @@
               <tbody>
                 @for (submission of submissions(); track submission.id) {
                   <tr>
-                    <td>{{ submission.submitted_at | date: 'medium' }}</td>
+                    <td class="nowrap">{{ submission.submitted_at | date: 'd MMM y, HH:mm' }}</td>
                     @for (field of fields(); track field.id) {
-                      <td>{{ responseFor(submission.id, field.id) }}</td>
+                      <td>{{ responseFor(submission.id, field) }}</td>
                     }
                   </tr>
                 }
@@ -134,6 +195,6 @@
           </div>
         </section>
       }
-    </div>
+    }
   }
-</main>
+</div>

@@ -24,12 +24,6 @@ export const routes: Routes = [
     loadComponent: () => import('./components/auth/login.component').then((m) => m.LoginComponent),
   },
   {
-    path: 'home',
-    title: 'My forms | Formify',
-    canActivate: [authGuard],
-    loadComponent: () => import('./components/home/home.component').then((m) => m.HomeComponent),
-  },
-  {
     path: 'create-form',
     title: 'Create form | Formify',
     canActivate: [authGuard],
@@ -63,27 +57,41 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'analytics',
-    title: 'Analytics | Formify',
-    canActivate: [authGuard],
+    // Signed-in pages share the header, demo notice and phone tab bar.
+    path: '',
     loadComponent: () =>
-      import('./components/analytics/analytics.component').then((m) => m.AnalyticsComponent),
-  },
-  {
-    path: 'analytics/:id',
-    title: 'Analytics | Formify',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./components/analytics/analytics.component').then((m) => m.AnalyticsComponent),
-  },
-  {
-    path: 'profile',
-    title: 'Profile | Formify',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./components/user-profile/user-profile.component').then(
-        (m) => m.UserProfileComponent,
-      ),
+      import('./components/shared/shell/shell.component').then((m) => m.ShellComponent),
+    children: [
+      {
+        path: 'home',
+        title: 'My forms | Formify',
+        canActivate: [authGuard],
+        loadComponent: () => import('./components/home/home.component').then((m) => m.HomeComponent),
+      },
+      {
+        path: 'analytics',
+        title: 'Analytics | Formify',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./components/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+      },
+      {
+        path: 'analytics/:id',
+        title: 'Analytics | Formify',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./components/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+      },
+      {
+        path: 'profile',
+        title: 'Profile | Formify',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./components/user-profile/user-profile.component').then(
+            (m) => m.UserProfileComponent,
+          ),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

@@ -20,6 +20,10 @@ export interface Form {
   description: string;
   created_at?: string;
   user_id?: string;
+  /** Number of submissions; only sent by GET /forms. */
+  response_count?: number;
+  /** Time of the newest submission, or null when there is none; only sent by GET /forms. */
+  last_response_at?: string | null;
 }
 
 export interface FormField {

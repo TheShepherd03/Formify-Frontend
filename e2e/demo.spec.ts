@@ -32,13 +32,14 @@ test.describe('try the demo', () => {
     await page.goto('/auth/login');
     await page.getByRole('button', { name: 'Try the demo' }).click();
     await expect(page).toHaveURL(/\/home$/);
-    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.getByRole('button', { name: /Account menu/ }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto('/auth/signup');
     await page.getByRole('button', { name: 'Try the demo' }).click();
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.locator('.form-card')).toHaveCount(1);
+    await expect(page.locator('.form-item')).toHaveCount(1);
     expect(api.users.filter((u) => u.email === DEMO_EMAIL)).toHaveLength(1);
   });
 

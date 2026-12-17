@@ -35,7 +35,11 @@ describe('UserProfileComponent', () => {
     expect(el.textContent).toContain('ada@example.com');
     expect(buttonLabels(el)).toContain('Edit Profile');
     expect(buttonLabels(el)).toContain('Change Password');
-    expect(el.querySelector('[role="note"]')).toBeNull();
+  });
+
+  it('offers a log out button', async () => {
+    const { el } = await setup('ada@example.com');
+    expect(buttonLabels(el)).toContain('Log out');
   });
 
   it('hides email and password changes for the shared demo account', async () => {
@@ -45,6 +49,5 @@ describe('UserProfileComponent', () => {
     expect(el.querySelector('.demo-locked')?.textContent).toContain(
       'Email and password changes are turned off for the shared demo account',
     );
-    expect(el.querySelector('[role="note"]')?.textContent).toContain("You're using a shared demo account");
   });
 });

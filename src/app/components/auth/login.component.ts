@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
 import { DemoButtonComponent } from '../../shared/demo-button/demo-button.component';
+import { WordmarkComponent } from '../../shared/wordmark/wordmark.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, AlertComponent, DemoButtonComponent],
+  imports: [ReactiveFormsModule, RouterLink, AlertComponent, DemoButtonComponent, WordmarkComponent],
   templateUrl: './login.component.html',
   styleUrl: './auth.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

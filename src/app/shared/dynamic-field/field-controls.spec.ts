@@ -2,7 +2,9 @@ import { FormArray } from '@angular/forms';
 import {
   createFieldControl,
   createResponseForm,
+  fieldErrorMessage,
   fieldKind,
+  hasAnswer,
   toDisplayValue,
   toResponseValue,
 } from './field-controls';
@@ -63,5 +65,42 @@ describe('field controls', () => {
   it('builds one control per field keyed by id', () => {
     const group = createResponseForm([field({ id: 'a' }), field({ id: 'b' })]);
     expect(Object.keys(group.controls)).toEqual(['a', 'b']);
+  });
+
+  it('asks for a full email address, including the domain ending', () => {
+    const email = field({ id: 'e', field_type: 'email', required: true });
+    const control = createFieldControl(email);
+    expect(fieldErrorMessage(email, control)).toBe('Enter your email address, like name@example.com');
+    control.setValue('thandi@example' as never);
+    expect(control.valid).toBeFalse();
+    expect(fieldErrorMessage(email, control)).toBe('Enter a full email address, like name@example.com');
+    control.setValue('thandi@example.com' as never);
+    expect(control.valid).toBeTrue();
+  });
+
+  it('explains how to fix each kind of missing answer', () => {
+    const message = (overrides: Parameters<typeof field>[0]) => {
+      const def = field({ required: true, ...overrides });
+      return fieldErrorMessage(def, createFieldControl(def));
+    };
+    expect(message({ id: 't' })).toBe('Type your answer in the box');
+    expect(message({ id: 'n', field_type: 'number' })).toBe('Enter a number, using digits only');
+    expect(message({ id: 'r', field_type: 'radio', options: 'A,B' })).toBe('Choose one of the options');
+    expect(message({ id: 'd', field_type: 'dropdown', options: 'A,B' })).toBe('Choose an option from the list');
+    expect(message({ id: 'c', field_type: 'checkbox', options: 'A,B' })).toBe('Select at least one option');
+    expect(message({ id: 'f', field_type: 'file' })).toBe('Choose a file to upload');
+  });
+
+  it('knows whether a question has been answered', () => {
+    const group = field({ id: 'g', field_type: 'checkbox', options: 'A,B' });
+    const control = createFieldControl(group) as FormArray;
+    expect(hasAnswer(group, control)).toBeFalse();
+    control.at(1).setValue(true);
+    expect(hasAnswer(group, control)).toBeTrue();
+
+    const text = field({ id: 't' });
+    const textControl = createFieldControl(text);
+    textControl.setValue('   ' as never);
+    expect(hasAnswer(text, textControl)).toBeFalse();
   });
 });
