@@ -38,11 +38,17 @@ ready-made account with sample forms and analytics, no sign-up needed.
 
 ## Screenshots
 
-_Screenshots coming soon._
+Try it live with one click: [formify-sepia.vercel.app](https://formify-sepia.vercel.app) → **Try the demo**.
 
-| Dashboard | Form builder | Public form | Analytics |
-| --- | --- | --- | --- |
-| _todo_ | _todo_ | _todo_ | _todo_ |
+| Dashboard | Analytics |
+| --- | --- |
+| ![Dashboard with response counts per form](docs/screenshots/dashboard.png) | ![Analytics with metric cards and daily submissions chart](docs/screenshots/analytics.png) |
+
+| Form builder | Public form |
+| --- | --- |
+| ![Form builder with field palette and live canvas](docs/screenshots/builder.png) | ![Public form with progress steps and numbered questions](docs/screenshots/public-form.png) |
+
+<img src="docs/screenshots/phone-form.png" alt="Public form on a phone" width="260">
 
 ## Tech stack
 
