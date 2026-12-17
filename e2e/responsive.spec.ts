@@ -43,5 +43,10 @@ test.describe('small screens (320px)', () => {
     await page.goto(`/analytics/${form.id}`);
     await expect(page.getByRole('heading', { name: 'Form Analytics' })).toBeVisible();
     await expectNoHorizontalScroll(page);
+
+    await signInAs(page, api.ensureDemoAccount());
+    await page.goto('/home');
+    await expect(page.getByRole('note')).toBeVisible();
+    await expectNoHorizontalScroll(page);
   });
 });

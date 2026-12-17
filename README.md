@@ -5,11 +5,15 @@ share a public link, collect responses and review them on an analytics dashboard
 
 This repository is the Angular frontend. The REST API (NestJS) lives in a separate repository.
 
-**Live demo:** https://formify-sepia.vercel.app
+**Live demo:** https://formify-sepia.vercel.app – click **Try the demo** to look around a
+ready-made account with sample forms and analytics, no sign-up needed.
 
 ## Features
 
 - **Accounts** – sign up and log in with email and password; JWT sessions survive a page refresh.
+- **Try the demo** – one click on the launch, login or signup page signs in to a shared demo
+  account (`POST /auth/demo`) that comes with sample forms and submissions. A small notice
+  reminds visitors the account is shared, and its email and password cannot be changed.
 - **Form builder** – add text, email, number, checkbox, radio, dropdown, date and file fields,
   set labels, placeholders, options and required flags, then publish or edit later.
   Leaving the builder with unsaved changes asks for confirmation.
@@ -53,7 +57,8 @@ src/
     services/              AuthService (signal-based session), FormsService, UsersService
     guards/                authGuard, guestGuard, unsavedChangesGuard (functional)
     interceptors/          authInterceptor (bearer token, 401 handling)
-    shared/                AlertComponent, DynamicFieldComponent + field control helpers
+    shared/                AlertComponent, DemoButtonComponent, DemoNoticeComponent,
+                           DynamicFieldComponent + field control helpers
     components/            one folder per page (launch, auth, home, create-form,
                            form-submission, confirmation, analytics, user-profile)
   environments/            API base URL per build configuration
@@ -116,8 +121,8 @@ npm run test:ci
 ```
 
 Jasmine specs cover the services (HTTP contract), guards, the auth interceptor, the error
-helper, the dynamic-field helpers and the main pages (login, signup, dashboard, form builder,
-public form, confirmation, analytics). They use `HttpTestingController`, so no API is needed.
+helper, the dynamic-field helpers, the demo button and notice, and the main pages (launch,
+login, signup, dashboard, form builder, public form, confirmation, analytics, profile). They use `HttpTestingController`, so no API is needed.
 Google Chrome must be installed for the headless runner.
 
 ### End-to-end tests
@@ -131,7 +136,17 @@ Playwright starts `ng serve` on port 4300 and intercepts every `**/api/**` reque
 in-memory mock of the API (`e2e/support/mock-api.ts`), so the suite runs without a backend.
 It covers the launch page, sign up, log in/out, building a form with several field types,
 filling in and submitting the public form, the confirmation page, analytics, editing a form,
-preview and share, an unreachable API and a 320px layout check.
+preview and share, the "Try the demo" flow (including the locked demo profile and a failed
+demo login), an unreachable API and a 320px layout check.
+
+## Demo account
+
+The **Try the demo** button calls `POST /auth/demo`; the backend signs the visitor in to the
+shared `demo@formify.app` account, creating it and re-seeding any missing sample form on the
+way. The session is stored exactly like a normal login. The account has no usable password,
+so there is no demo password in this repository or the UI. While it is in use, the dashboard
+header and the profile page show a short "shared demo account" notice, and the profile page
+hides the change-email and change-password controls (the API rejects them with `403` anyway).
 
 ## Deployment
 

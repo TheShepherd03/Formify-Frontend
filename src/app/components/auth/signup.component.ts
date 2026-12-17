@@ -10,13 +10,14 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
+import { DemoButtonComponent } from '../../shared/demo-button/demo-button.component';
 
 export const passwordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
   group.get('password')?.value === group.get('confirmPassword')?.value ? null : { mismatch: true };
 
 @Component({
   selector: 'app-signup',
-  imports: [ReactiveFormsModule, RouterLink, AlertComponent],
+  imports: [ReactiveFormsModule, RouterLink, AlertComponent, DemoButtonComponent],
   templateUrl: './signup.component.html',
   styleUrl: './auth.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

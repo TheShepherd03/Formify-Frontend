@@ -49,6 +49,9 @@ export interface MockResponse {
 
 type Json = object | null;
 
+export const DEMO_EMAIL = 'demo@formify.app';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export class MockApi {
   users: MockUser[] = [];
   forms: MockForm[] = [];
@@ -97,6 +100,46 @@ export class MockApi {
       this.responses.push({ id: this.id('resp'), submission_id: submission.id, field_id: fieldId, response });
     }
     return submission;
+  }
+
+  /**
+   * Mirrors POST /auth/demo: one shared demo user (with a random password
+   * nobody knows) whose sample form is re-created when it has been deleted.
+   */
+  ensureDemoAccount(): MockUser {
+    const demo =
+      this.users.find((u) => u.email === DEMO_EMAIL) ?? this.addUser(DEMO_EMAIL, crypto.randomUUID());
+    if (!this.forms.some((f) => f.user_id === demo.id && f.name === 'Customer Feedback')) {
+      const form = this.addForm(
+        demo,
+        'Customer Feedback',
+        [
+          { label: 'Full name', field_type: 'text', required: true, options: null },
+          { label: 'Email', field_type: 'email', required: true, options: null },
+          {
+            label: 'Overall satisfaction',
+            field_type: 'radio',
+            required: true,
+            options: 'Very satisfied,Satisfied,Neutral,Dissatisfied',
+          },
+        ],
+        'Help us improve Formify.',
+      );
+      const [name, email, satisfaction] = this.fieldsOf(form.id).map((f) => f.id);
+      const now = Date.now();
+      [
+        ['Amara Okafor', 'Very satisfied'],
+        ['Liam Chen', 'Satisfied'],
+        ['Sofia Rossi', 'Neutral'],
+      ].forEach(([person, answer], index) =>
+        this.addSubmission(
+          form,
+          { [name]: person, [email]: `${person.split(' ')[0].toLowerCase()}@example.com`, [satisfaction]: answer },
+          new Date(now - (index + 1) * DAY_MS),
+        ),
+      );
+    }
+    return demo;
   }
 
   fieldsOf(formId: string): MockField[] {
@@ -181,6 +224,11 @@ export class MockApi {
         : [401, { message: 'Invalid credentials', statusCode: 401 }];
     }
 
+    if (method === 'POST' && path === '/auth/demo') {
+      const demo = this.ensureDemoAccount();
+      return [200, { token: `token-${demo.id}`, user: { email: demo.email }, message: 'Demo login successful' }];
+    }
+
     // ---- public endpoints ----
     if (method === 'GET' && (m = path.match(/^\/forms\/submissions\/([^/]+)$/))) {
       const submission = this.submissions.find((s) => s.id === m![1]);
@@ -205,6 +253,11 @@ export class MockApi {
 
     // ---- everything below needs a signed-in owner ----
     if (!user) return unauthorized;
+
+    const isDemo = user.email === DEMO_EMAIL;
+    if (isDemo && ((method === 'PUT' && path === '/users/profile') || path === '/users/change-password')) {
+      return [403, { message: 'The shared demo account cannot change its email or password.', statusCode: 403 }];
+    }
 
     if (path === '/users/profile') {
       if (method === 'GET') return [200, { id: user.id, email: user.email, name: user.name, created_at: user.created_at }];

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, catchError, tap, throwError } from 'rxjs';
 import { API_URL } from '../core/api-url.token';
+import { isDemoEmail } from '../core/demo';
 import { toUserMessage } from '../core/http-error';
 import { AuthResponse, User } from '../models/user.model';
 
@@ -43,6 +44,8 @@ export class AuthService {
 
   readonly currentUser = computed(() => this.session()?.user ?? null);
   readonly isAuthenticated = computed(() => this.session() !== null);
+  /** True while signed in to the shared demo account. */
+  readonly isDemoUser = computed(() => isDemoEmail(this.session()?.user.email));
 
   signup(user: User): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/signup`, user).pipe(
@@ -55,6 +58,16 @@ export class AuthService {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, { email, password }).pipe(
       tap((response) => this.storeSession(response)),
       catchError((error) => throwError(() => new Error(toUserMessage(error, 'Failed to log in')))),
+    );
+  }
+
+  /** Signs in to the shared demo account; the session is stored like a normal login. */
+  demoLogin(): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/demo`, {}).pipe(
+      tap((response) => this.storeSession(response)),
+      catchError((error) =>
+        throwError(() => new Error(toUserMessage(error, 'Could not open the demo. Please try again.'))),
+      ),
     );
   }
 

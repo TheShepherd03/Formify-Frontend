@@ -9,6 +9,8 @@
     <h1>User Profile</h1>
   </div>
 
+  <app-demo-notice class="demo-notice" />
+
   <div class="messages" aria-live="polite">
     @if (actionError()) {
       <app-alert [message]="actionError()" />
@@ -53,12 +55,19 @@
               </div>
             </dl>
 
-            <div class="profile-actions">
-              <button type="button" class="edit-btn" (click)="toggleEditMode()">Edit Profile</button>
-              <button type="button" class="password-btn" (click)="togglePasswordChange()" [attr.aria-expanded]="isChangingPassword()">
-                Change Password
-              </button>
-            </div>
+            @if (isDemoAccount()) {
+              <p class="demo-locked">
+                Email and password changes are turned off for the shared demo account.
+                Sign up for your own account to try them.
+              </p>
+            } @else {
+              <div class="profile-actions">
+                <button type="button" class="edit-btn" (click)="toggleEditMode()">Edit Profile</button>
+                <button type="button" class="password-btn" (click)="togglePasswordChange()" [attr.aria-expanded]="isChangingPassword()">
+                  Change Password
+                </button>
+              </div>
+            }
           </div>
         } @else {
           <form class="edit-profile-form" [formGroup]="profileForm" (ngSubmit)="updateProfile()" novalidate>

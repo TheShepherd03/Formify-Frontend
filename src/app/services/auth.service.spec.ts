@@ -86,6 +86,40 @@ describe('AuthService', () => {
     expect(message).toContain("can't reach the Formify server");
   });
 
+  it('opens the demo and stores the session like a normal login', () => {
+    const auth = setup();
+    let response: unknown;
+    auth.demoLogin().subscribe((r) => (response = r));
+
+    const req = http.expectOne(`${TEST_API}/auth/demo`);
+    expect(req.request.method).toBe('POST');
+    req.flush({ token: 'demo-jwt', user: { email: 'demo@formify.app' }, message: 'Demo login successful' });
+
+    expect(response).toEqual(jasmine.objectContaining({ token: 'demo-jwt' }));
+    expect(auth.isAuthenticated()).toBeTrue();
+    expect(auth.getToken()).toBe('demo-jwt');
+    expect(localStorage.getItem('token')).toBe('demo-jwt');
+    expect(JSON.parse(localStorage.getItem('user')!)).toEqual({ email: 'demo@formify.app' });
+    expect(auth.isDemoUser()).toBeTrue();
+  });
+
+  it('maps demo failures to a readable error', () => {
+    const auth = setup();
+    let message = '';
+    auth.demoLogin().subscribe({ error: (e: Error) => (message = e.message) });
+    http.expectOne(`${TEST_API}/auth/demo`).flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(message).toContain('ran into a problem');
+    expect(auth.isAuthenticated()).toBeFalse();
+  });
+
+  it('only flags the demo email as the demo user', () => {
+    signIn('ada@example.com');
+    expect(setup().isDemoUser()).toBeFalse();
+    TestBed.resetTestingModule();
+    signIn('Demo@Formify.app');
+    expect(setup().isDemoUser()).toBeTrue();
+  });
+
   it('logs out, clears storage and goes to the launch page', () => {
     signIn();
     const auth = setup();

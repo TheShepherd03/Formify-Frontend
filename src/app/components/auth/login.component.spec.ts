@@ -81,6 +81,20 @@ describe('LoginComponent', () => {
     expect(alert.textContent).not.toContain('test@example.com');
   });
 
+  it('offers a "Try the demo" button that opens the dashboard', async () => {
+    const { fixture, el } = await setup();
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const demo = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Try the demo'))!;
+    expect(demo).toBeDefined();
+    expect(demo.type).toBe('button');
+
+    demo.click();
+    http.expectOne(`${TEST_API}/auth/demo`).flush({ token: 't', user: { email: 'demo@formify.app' } });
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith(['/home']);
+  });
+
   it('shows a friendly message when the API is unreachable', async () => {
     const { fixture, el } = await setup();
     type(el, '#login-email', 'ada@example.com');

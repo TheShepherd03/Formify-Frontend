@@ -9,11 +9,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { isDemoEmail } from '../../core/demo';
 import { toUserMessage } from '../../core/http-error';
 import { UserProfile } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { UsersService } from '../../services/users.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
+import { DemoNoticeComponent } from '../../shared/demo-notice/demo-notice.component';
 
 const newPasswordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
   group.get('newPassword')?.value === group.get('confirmPassword')?.value
@@ -22,7 +24,7 @@ const newPasswordsMatch: ValidatorFn = (group: AbstractControl): ValidationError
 
 @Component({
   selector: 'app-user-profile',
-  imports: [DatePipe, ReactiveFormsModule, AlertComponent],
+  imports: [DatePipe, ReactiveFormsModule, AlertComponent, DemoNoticeComponent],
   templateUrl: './user-profile.component.html',
   styleUrl: './user-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +43,11 @@ export class UserProfileComponent {
   protected readonly successMessage = signal('');
   protected readonly isEditMode = signal(false);
   protected readonly isChangingPassword = signal(false);
+
+  /** The shared demo account cannot change its email or password (the API answers 403). */
+  protected readonly isDemoAccount = computed(
+    () => this.auth.isDemoUser() || isDemoEmail(this.user()?.email),
+  );
 
   protected readonly initial = computed(() => {
     const user = this.user();
@@ -82,6 +89,9 @@ export class UserProfileComponent {
   }
 
   protected toggleEditMode(): void {
+    if (this.isDemoAccount()) {
+      return;
+    }
     this.isEditMode.update((value) => !value);
     this.clearMessages();
     const user = this.user();
@@ -91,6 +101,9 @@ export class UserProfileComponent {
   }
 
   protected togglePasswordChange(): void {
+    if (this.isDemoAccount()) {
+      return;
+    }
     this.isChangingPassword.update((value) => !value);
     this.clearMessages();
     if (!this.isChangingPassword()) {

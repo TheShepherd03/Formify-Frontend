@@ -3,10 +3,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
+import { DemoButtonComponent } from '../../shared/demo-button/demo-button.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, AlertComponent],
+  imports: [ReactiveFormsModule, RouterLink, AlertComponent, DemoButtonComponent],
   templateUrl: './login.component.html',
   styleUrl: './auth.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

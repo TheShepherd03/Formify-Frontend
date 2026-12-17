@@ -18,6 +18,7 @@ import { FormsService } from '../../services/forms.service';
 import { AlertComponent } from '../../shared/alert/alert.component';
 import { DynamicFieldComponent } from '../../shared/dynamic-field/dynamic-field.component';
 import { ResponseForm, createResponseForm } from '../../shared/dynamic-field/field-controls';
+import { DemoNoticeComponent } from '../../shared/demo-notice/demo-notice.component';
 import { HeaderComponent } from '../shared/header/header.component';
 
 interface PreviewState {
@@ -27,7 +28,7 @@ interface PreviewState {
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, RouterLink, HeaderComponent, AlertComponent, DynamicFieldComponent],
+  imports: [DatePipe, RouterLink, HeaderComponent, AlertComponent, DynamicFieldComponent, DemoNoticeComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
