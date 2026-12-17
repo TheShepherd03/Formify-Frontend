@@ -1,59 +1,146 @@
-# Frontend
+# Formify
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.1.6.
+Formify is a dynamic form builder. Sign up, design a form from a palette of field types,
+share a public link, collect responses and review them on an analytics dashboard.
 
-## Development server
+This repository is the Angular frontend. The REST API (NestJS) lives in a separate repository.
 
-To start a local development server, run:
+**Live demo:** https://formify-sepia.vercel.app
 
-```bash
-ng serve
+## Features
+
+- **Accounts** – sign up and log in with email and password; JWT sessions survive a page refresh.
+- **Form builder** – add text, email, number, checkbox, radio, dropdown, date and file fields,
+  set labels, placeholders, options and required flags, then publish or edit later.
+  Leaving the builder with unsaved changes asks for confirmation.
+- **Dashboard** – search your forms, preview them, copy the public share link, edit or delete.
+- **Public forms** – anyone with the link can fill in a form; answers are validated,
+  reviewed on a summary step and then submitted.
+- **Confirmation page** – shows the submission reference and time.
+- **Analytics** – total submissions, completion rate, submissions over time, per-field completion,
+  answer distribution for choice fields (Chart.js), a responses table, a date-range filter
+  and CSV export.
+- **Profile** – view account details, update name and email, change password.
+- **Resilient UI** – loading states everywhere, friendly messages with a retry button when the
+  API is unreachable, responsive down to 320px, labelled controls and visible keyboard focus.
+
+## Screenshots
+
+_Screenshots coming soon._
+
+| Dashboard | Form builder | Public form | Analytics |
+| --- | --- | --- | --- |
+| _todo_ | _todo_ | _todo_ | _todo_ |
+
+## Tech stack
+
+- [Angular 20](https://angular.dev) – standalone components, signals, zoneless change detection
+- TypeScript (strict mode) and SCSS
+- RxJS for HTTP orchestration
+- [Chart.js](https://www.chartjs.org/) for the analytics charts
+- Jasmine + Karma for unit tests, [Playwright](https://playwright.dev) for end-to-end tests
+- Hosted on Vercel
+
+## Architecture
+
+```
+src/
+  app/
+    app.config.ts          zoneless CD, router (input binding), HttpClient + interceptor
+    app.routes.ts          lazy-loaded routes, page titles, guards
+    core/                  API_URL injection token, HTTP error -> user message helper
+    models/                API contract types (forms, fields, submissions, users)
+    services/              AuthService (signal-based session), FormsService, UsersService
+    guards/                authGuard, guestGuard, unsavedChangesGuard (functional)
+    interceptors/          authInterceptor (bearer token, 401 handling)
+    shared/                AlertComponent, DynamicFieldComponent + field control helpers
+    components/            one folder per page (launch, auth, home, create-form,
+                           form-submission, confirmation, analytics, user-profile)
+  environments/            API base URL per build configuration
+e2e/                       Playwright specs and the in-memory mock API
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Key decisions:
 
-## Code scaffolding
+- **Signals for state.** Services and components keep their state in `signal`/`computed`;
+  templates read signals directly, so every component runs with `OnPush` and the app runs
+  without zone.js.
+- **Functional, typed building blocks.** `inject()` everywhere, functional guards and
+  interceptor, typed reactive forms (`NonNullableFormBuilder`), built-in control flow
+  (`@if`, `@for`, `@switch`, `@let`).
+- **Route params as inputs.** `withComponentInputBinding()` binds `:id` to `input()`
+  properties, so pages react to route changes without subscribing to `ActivatedRoute`.
+- **One renderer for dynamic fields.** `DynamicFieldComponent` renders a field for both the
+  public form and the read-only dashboard preview; `field-controls.ts` builds the matching
+  form controls and converts answers to the string format the API stores.
+- **The API contract lives in `services/` and `models/`.** Components never call
+  `HttpClient` directly.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Getting started
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Prerequisites: an LTS release of Node.js supported by Angular 20 (20.19+, 22.12+ or 24) and npm.
 
 ```bash
-ng test
+npm install
+npm start            # ng serve on http://localhost:4200
 ```
 
-## Running end-to-end tests
+`ng serve` uses `src/environments/environment.development.ts`, which points at a local API on
+`http://localhost:3000/api`. Start the Formify backend locally, or change `apiUrl` in that file.
 
-For end-to-end (e2e) testing, run:
+### API configuration
+
+| Build | File | Setting |
+| --- | --- | --- |
+| `ng serve` / `ng build -c development` | `src/environments/environment.development.ts` | `apiUrl` |
+| `ng build` (production, default) | `src/environments/environment.ts` | `PRODUCTION_API_URL` |
+
+`PRODUCTION_API_URL` is the single place to change the production backend address.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Development server with live reload |
+| `npm run build` | Production build into `dist/frontend/browser` |
+| `npm test` | Unit tests in watch mode (Karma) |
+| `npm run test:ci` | Unit tests once, in headless Chrome |
+| `npm run e2e` | Playwright end-to-end tests |
+
+## Testing
+
+### Unit tests
 
 ```bash
-ng e2e
+npm run test:ci
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Jasmine specs cover the services (HTTP contract), guards, the auth interceptor, the error
+helper, the dynamic-field helpers and the main pages (login, signup, dashboard, form builder,
+public form, confirmation, analytics). They use `HttpTestingController`, so no API is needed.
+Google Chrome must be installed for the headless runner.
 
-## Additional Resources
+### End-to-end tests
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npx playwright install chromium   # first time only
+npm run e2e
+```
+
+Playwright starts `ng serve` on port 4300 and intercepts every `**/api/**` request with an
+in-memory mock of the API (`e2e/support/mock-api.ts`), so the suite runs without a backend.
+It covers the launch page, sign up, log in/out, building a form with several field types,
+filling in and submitting the public form, the confirmation page, analytics, editing a form,
+preview and share, an unreachable API and a 320px layout check.
+
+## Deployment
+
+The app is a static single-page application deployed on Vercel.
+
+- Build command: `npm run build`
+- Output directory: `dist/frontend/browser`
+
+Before deploying against a new backend, set `PRODUCTION_API_URL` in
+`src/environments/environment.ts` and make sure the backend allows the frontend's origin in
+its CORS configuration.
+
