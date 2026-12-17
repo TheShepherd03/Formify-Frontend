@@ -1,118 +1,139 @@
-<div class="analytics-container">
-  <div class="back-button" (click)="navigateToHome()">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
-      <path d="M19 12H5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </div>
+<main class="analytics-container">
   <div class="analytics-header">
-    <h1>Form Analytics</h1>
+    <div class="title-row">
+      <button type="button" class="back-button" (click)="goHome()" aria-label="Back to my forms">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <h1>Form Analytics</h1>
+    </div>
+
     <div class="form-controls">
       <div class="form-selector">
-        <label for="formSelect">Select Form:</label>
-        <select id="formSelect" [(ngModel)]="selectedFormId" (change)="onFormChange()">
-          <option *ngFor="let form of forms" [value]="form.id">{{ form.name }}</option>
+        <label for="formSelect">Form</label>
+        <select id="formSelect" (change)="onFormChange($event)" [disabled]="forms().length === 0">
+          @for (form of forms(); track form.id) {
+            <option [value]="form.id" [selected]="form.id === selectedFormId()">{{ form.name }}</option>
+          }
         </select>
       </div>
-      
+
       <div class="date-filter">
-        <label for="startDate">From:</label>
-        <input type="date" id="startDate" [(ngModel)]="dateFilter.start" (change)="onDateFilterChange()">
-        
-        <label for="endDate">To:</label>
-        <input type="date" id="endDate" [(ngModel)]="dateFilter.end" (change)="onDateFilterChange()">
+        <label for="startDate">From</label>
+        <input type="date" id="startDate" [value]="startDate()" (change)="onDateChange('start', $event)" />
+        <label for="endDate">To</label>
+        <input type="date" id="endDate" [value]="endDate()" (change)="onDateChange('end', $event)" />
       </div>
-      
-      <button class="export-btn" (click)="exportToCsv()">
-        <i class="fas fa-download"></i> Export to CSV
+
+      <button type="button" class="export-btn" (click)="exportToCsv()" [disabled]="totalSubmissions() === 0">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+        </svg>
+        Export to CSV
       </button>
     </div>
   </div>
-  
-  <div *ngIf="isLoading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Loading analytics data...</p>
-  </div>
-  
-  <div *ngIf="error" class="error-message">
-    {{ error }}
-  </div>
-  
-  <div *ngIf="!isLoading && !error && selectedFormId" class="analytics-content">
-    <!-- Key Metrics -->
-    <div class="metrics-container">
-      <div class="metric-card">
-        <div class="metric-value">{{ getTotalSubmissions() }}</div>
-        <div class="metric-label">Total Submissions</div>
-      </div>
-      
-      <div class="metric-card">
-        <div class="metric-value">{{ getCompletionRate() | number:'1.0-1' }}%</div>
-        <div class="metric-label">Completion Rate</div>
-      </div>
-      
-      <div class="metric-card">
-        <div class="metric-value">{{ getAverageFieldsPerSubmission() | number:'1.0-1' }}</div>
-        <div class="metric-label">Avg. Fields per Submission</div>
-      </div>
+
+  @if (formsError()) {
+    <app-alert class="page-alert" [message]="formsError()" />
+  }
+
+  @if (isLoading()) {
+    <div class="loading-state" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading analytics data...</p>
     </div>
-    
-    <!-- No Data Message -->
-    <div *ngIf="submissions.length === 0" class="no-data-message">
-      <p>No submissions found for the selected form and date range.</p>
-    </div>
-    
-    <!-- Charts Section -->
-    <div *ngIf="submissions.length > 0" class="charts-container">
-      <div class="chart-row">
-        <!-- Submission Timeline -->
-        <div class="chart-card timeline-chart">
-          <h2>Submissions Over Time</h2>
-          <div class="chart-wrapper">
-            <canvas id="submissionTimelineChart"></canvas>
-          </div>
+  } @else if (error()) {
+    <app-alert class="page-alert" [message]="error()" [retryable]="true" (retry)="retry()" />
+  } @else if (!selectedFormId()) {
+    @if (!formsError()) {
+      <div class="no-data-message">
+        <p>You don't have any forms yet. Create one to start collecting responses.</p>
+      </div>
+    }
+  } @else {
+    <div class="analytics-content">
+      <section class="metrics-container" aria-label="Key metrics">
+        <div class="metric-card">
+          <div class="metric-value" data-testid="metric-total">{{ totalSubmissions() }}</div>
+          <div class="metric-label">Total Submissions</div>
         </div>
-        
-        <!-- Field Completion Rates -->
-        <div class="chart-card field-completion-chart">
-          <h2>Field Completion Rates</h2>
-          <div class="chart-wrapper">
-            <canvas id="fieldCompletionChart"></canvas>
-          </div>
+        <div class="metric-card">
+          <div class="metric-value">{{ completionRate() | number: '1.0-1' }}%</div>
+          <div class="metric-label">Completion Rate</div>
         </div>
-      </div>
-      
-      <!-- Response Distribution Charts -->
-      <div class="chart-row">
-        <div class="chart-card response-distribution-charts">
-          <h2>Response Distribution</h2>
-          <div id="responseDistributionCharts" class="distribution-charts-container">
-            <!-- Charts will be dynamically added here -->
-          </div>
+        <div class="metric-card">
+          <div class="metric-value">{{ averageFieldsPerSubmission() | number: '1.0-1' }}</div>
+          <div class="metric-label">Avg. Fields per Submission</div>
         </div>
-      </div>
+      </section>
+
+      @if (submissions().length === 0) {
+        <div class="no-data-message">
+          <p>No submissions found for the selected form and date range.</p>
+        </div>
+      } @else {
+        <div class="charts-container">
+          <div class="chart-row">
+            <section class="chart-card">
+              <h2>Submissions Over Time</h2>
+              <div class="chart-wrapper">
+                <canvas #timelineCanvas aria-label="Line chart of submissions per day" role="img"></canvas>
+              </div>
+            </section>
+            <section class="chart-card">
+              <h2>Field Completion Rates</h2>
+              <div class="chart-wrapper">
+                <canvas #completionCanvas aria-label="Bar chart of completion rate per field" role="img"></canvas>
+              </div>
+            </section>
+          </div>
+
+          @if (choiceFields().length > 0) {
+            <section class="chart-card">
+              <h2>Response Distribution</h2>
+              <div class="distribution-charts-container">
+                @for (field of choiceFields(); track field.id) {
+                  <div class="chart-container">
+                    <h3>{{ field.label }}</h3>
+                    <div class="chart-wrapper chart-wrapper--pie">
+                      <canvas #distributionCanvas role="img" [attr.aria-label]="'Pie chart of answers to ' + field.label"></canvas>
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
+
+        <section class="responses-table-container">
+          <h2>Individual Responses</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Individual responses">
+            <table class="responses-table">
+              <thead>
+                <tr>
+                  <th scope="col">Submission Date</th>
+                  @for (field of fields(); track field.id) {
+                    <th scope="col">{{ field.label }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (submission of submissions(); track submission.id) {
+                  <tr>
+                    <td>{{ submission.submitted_at | date: 'medium' }}</td>
+                    @for (field of fields(); track field.id) {
+                      <td>{{ responseFor(submission.id, field.id) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
     </div>
-    
-    <!-- Responses Table -->
-    <div *ngIf="submissions.length > 0" class="responses-table-container">
-      <h2>Individual Responses</h2>
-      
-      <table class="responses-table">
-        <thead>
-          <tr>
-            <th>Submission Date</th>
-            <th *ngFor="let field of fields">{{ field.label }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let submission of submissions">
-            <td>{{ submission.submitted_at | date:'medium' }}</td>
-            <td *ngFor="let field of fields">
-              {{ getResponseForField(submission.id, field.id) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
+  }
+</main>

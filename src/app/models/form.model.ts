@@ -1,8 +1,24 @@
+export const FIELD_TYPES = [
+  'text',
+  'email',
+  'number',
+  'checkbox',
+  'radio',
+  'dropdown',
+  'date',
+  'file',
+] as const;
+
+export type FieldType = (typeof FIELD_TYPES)[number];
+
+/** Field types whose `options` column holds a comma-separated list of choices. */
+export const CHOICE_FIELD_TYPES: readonly FieldType[] = ['checkbox', 'radio', 'dropdown'];
+
 export interface Form {
   id?: string;
   name: string;
   description: string;
-  created_at?: Date;
+  created_at?: string;
   user_id?: string;
 }
 
@@ -10,11 +26,11 @@ export interface FormField {
   id?: string;
   form_id: string;
   label: string;
-  field_type: string;
+  field_type: FieldType;
   required: boolean;
   options?: string | null;
   order_number: number;
-  created_at?: Date;
+  created_at?: string;
   placeholder?: string;
 }
 
@@ -22,11 +38,16 @@ export interface FormWithFields extends Form {
   fields: FormField[];
 }
 
+/** Raw shape of GET /forms/:id/with-fields, GET /forms/:id/public and POST /forms. */
+export interface FormWithFieldsResponse {
+  form: Form;
+  fields: FormField[];
+}
+
 export interface FormSubmission {
-  id?: string;
+  id: string;
   form_id: string;
-  created_at?: Date;
-  responses?: SubmissionResponse[];
+  submitted_at: string;
 }
 
 export interface SubmissionResponse {
@@ -34,7 +55,13 @@ export interface SubmissionResponse {
   submission_id: string;
   field_id: string;
   response: string;
-  created_at?: Date;
+  form_fields?: FormField;
+}
+
+/** Raw shape of GET /forms/submissions/:id. */
+export interface SubmissionWithResponses {
+  submission: FormSubmission;
+  responses: SubmissionResponse[];
 }
 
 export interface SubmitFormDto {
@@ -45,10 +72,19 @@ export interface SubmitFormDto {
   }[];
 }
 
+export interface CreateFieldDto {
+  label: string;
+  field_type: FieldType;
+  required: boolean;
+  options?: string | null;
+  order_number: number;
+  placeholder?: string;
+}
+
 export interface CreateFormDto {
   name: string;
   description: string;
-  fields: Omit<FormField, 'id' | 'form_id' | 'created_at'>[];
+  fields: CreateFieldDto[];
 }
 
 export interface UpdateFormDto {
@@ -56,20 +92,14 @@ export interface UpdateFormDto {
   description?: string;
 }
 
-export interface CreateFieldDto {
-  label: string;
-  field_type: string;
-  required: boolean;
-  options?: string;
-  order_number: number;
-  placeholder?: string;
+/** Splits a field's comma-separated `options` value into trimmed, non-empty choices. */
+export function parseOptions(options: string | null | undefined): string[] {
+  return (options ?? '')
+    .split(',')
+    .map((option) => option.trim())
+    .filter((option) => option.length > 0);
 }
 
-export interface UpdateFieldDto {
-  label?: string;
-  field_type?: string;
-  required?: boolean;
-  options?: string;
-  order_number?: number;
-  placeholder?: string;
+export function isChoiceField(type: FieldType): boolean {
+  return CHOICE_FIELD_TYPES.includes(type);
 }

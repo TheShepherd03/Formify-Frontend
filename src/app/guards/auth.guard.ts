@@ -1,16 +1,15 @@
 import { inject } from '@angular/core';
-import { Router, CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
+/** Lets signed-in users through; everyone else goes to the launch screen. */
+export const authGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.isAuthenticated() ? true : inject(Router).createUrlTree(['/']);
+};
 
-  if (authService.isAuthenticated) {
-    return true;
-  }
-
-  // Navigate to the launch screen
-  router.navigate(['/']);
-  return false;
+/** For the launch and auth screens: signed-in users are sent to their dashboard. */
+export const guestGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.isAuthenticated() ? inject(Router).createUrlTree(['/home']) : true;
 };

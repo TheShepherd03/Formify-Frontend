@@ -1,436 +1,476 @@
-// Variables
-$primary-color: #2E7D32; // Green color instead of blue
-$light-gray: #f9f9f9;
-$border-color: #e0e0e0;
-$text-color: #333;
-$secondary-text: #666;
-$disabled-color: #9e9e9e;
-$white: #fff;
-$shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-$border-radius: 4px;
+$border: var(--color-border);
+$muted: var(--color-text-muted);
 
 .create-form-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: $light-gray;
-  font-family: 'Roboto', Arial, sans-serif;
+  background-color: var(--color-background);
+}
 
-  .form-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem 1.5rem;
-    background-color: $white;
-    border-bottom: 1px solid $border-color;
-    height: 64px;
-    box-shadow: $shadow;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+.form-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 64px;
+  padding: 8px 16px;
+  border-bottom: 1px solid $border;
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
 
-    .header-left {
-      .back-button {
-        background: none;
-        border: none;
-        padding: 8px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: $text-color;
-        font-size: 1rem;
-        
-        svg {
-          fill: $text-color;
-        }
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
 
-        &:hover {
-          color: $primary-color;
-          
-          svg {
-            fill: $primary-color;
-          }
-        }
-      }
-    }
+.back-button {
+  display: flex;
+  padding: 8px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  fill: var(--color-text);
+  cursor: pointer;
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    fill: var(--color-primary-dark);
+  }
+}
 
-      .cancel-button {
-        padding: 0.5rem 1rem;
-        background: none;
-        border: none;
-        color: $secondary-text;
-        font-size: 0.9rem;
-        cursor: pointer;
-        border-radius: $border-radius;
-        
-        &:hover {
-          background-color: rgba(0, 0, 0, 0.05);
-        }
-      }
+.form-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-      .publish-button {
-        padding: 0.5rem 1.25rem;
-        background-color: $primary-color;
-        color: $white;
-        border: none;
-        border-radius: $border-radius;
-        font-size: 0.9rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        
-        &:disabled {
-          background-color: $disabled-color;
-          cursor: not-allowed;
-        }
-        
-        &:not(:disabled):hover {
-          background-color: rgba($primary-color, 0.9);
-        }
-      }
+.unsaved-changes {
+  font-size: 0.8rem;
+  color: $muted;
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.cancel-button,
+.publish-button {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.cancel-button {
+  background: none;
+  color: $muted;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+}
+
+.publish-button {
+  background-color: var(--color-primary-dark);
+  color: #fff;
+  font-weight: 500;
+
+  &:disabled {
+    background-color: #9e9e9e;
+    cursor: not-allowed;
+  }
+
+  &:not(:disabled):hover {
+    background-color: #276b2b;
+  }
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+
+  &:not(:empty) {
+    padding-top: 12px;
+  }
+}
+
+.form-builder-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid $border;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: $muted;
+  }
+
+  input[type='text'],
+  textarea,
+  select {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.5rem;
+    border: 1px solid #cfcfcf;
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.95rem;
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary-dark);
+      box-shadow: var(--focus-ring);
     }
   }
 
-  .form-builder-content {
+  textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+}
+
+.help-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: $muted;
+}
+
+/* Left panel */
+.form-settings-panel {
+  flex: 0 0 260px;
+  padding: 1.5rem;
+  overflow-y: auto;
+  border-right: 1px solid $border;
+  background-color: var(--color-surface);
+}
+
+.element-category {
+  margin-bottom: 1.5rem;
+
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: $muted;
+  }
+}
+
+.element-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+}
+
+.element-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background-color: #f3f3f3;
+  color: var(--color-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(46, 125, 50, 0.1);
+    border-color: rgba(46, 125, 50, 0.3);
+  }
+
+  svg {
+    fill: var(--color-text);
+  }
+}
+
+/* Middle panel */
+.form-preview-panel {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding: 2rem 1rem;
+  overflow-y: auto;
+}
+
+.form-preview-container {
+  width: 100%;
+  max-width: 600px;
+  min-height: 300px;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  &.empty {
     display: flex;
-    flex: 1;
-    height: calc(100vh - 64px);
-    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed $border;
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
 
-    // Left Panel: Form Settings
-    .form-settings-panel {
-      width: 250px;
-      background-color: $white;
-      border-right: 1px solid $border-color;
-      padding: 1.5rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      height: 100%;
+.empty-form-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  text-align: center;
 
-      h2 {
-        font-size: 1.1rem;
-        font-weight: 500;
-        color: $text-color;
-        margin: 0 0 1rem 0;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px solid $border-color;
-      }
+  .start-building {
+    margin: 1rem 0 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
 
-      .form-group {
-        margin-bottom: 1.25rem;
+  .drag-drop-hint {
+    margin: 0;
+    font-size: 0.9rem;
+    color: $muted;
+  }
+}
 
-        label {
-          display: block;
-          font-size: 0.9rem;
-          color: $secondary-text;
-          margin-bottom: 0.5rem;
-        }
+.form-fields {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-        input, textarea, select {
-          width: 100%;
-          padding: 0.5rem;
-          border: 1px solid $border-color;
-          border-radius: $border-radius;
-          font-size: 0.9rem;
-          color: $text-color;
-          
-          &:focus {
-            outline: none;
-            border-color: $primary-color;
-          }
-        }
+.field-item {
+  margin-bottom: 0.75rem;
+}
 
-        textarea {
-          resize: vertical;
-          min-height: 80px;
-        }
-      }
+.field-content {
+  display: flex;
+  align-items: center;
+  border: 1px solid $border;
+  border-radius: var(--radius);
+  transition: border-color 0.2s;
 
-      .formify-elements {
-        .element-category {
-          margin-bottom: 1.5rem;
+  &:hover {
+    border-color: rgba(46, 125, 50, 0.4);
+  }
 
-          h3 {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: $secondary-text;
-            margin: 0 0 0.75rem 0;
-          }
+  &.selected {
+    border-color: var(--color-primary-dark);
+    box-shadow: 0 0 0 1px var(--color-primary-dark);
+  }
+}
 
-          .element-items {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
+.field-select {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
 
-            .element-item {
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              width: calc(50% - 0.25rem);
-              padding: 0.75rem 0.5rem;
-              background-color: $light-gray;
-              border-radius: $border-radius;
-              cursor: pointer;
-              transition: background-color 0.2s;
+  svg {
+    fill: var(--color-text);
+  }
+}
 
-              &:hover {
-                background-color: rgba($primary-color, 0.1);
-              }
+.field-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
-              .element-icon {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                width: 32px;
-                height: 32px;
-                margin-bottom: 0.5rem;
+.field-label {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-                svg {
-                  fill: $text-color;
-                }
-              }
+.field-type {
+  font-size: 0.8rem;
+  color: $muted;
+}
 
-              span {
-                font-size: 0.8rem;
-                color: $text-color;
-                text-align: center;
-              }
-            }
-          }
-        }
-      }
+.delete-button {
+  display: flex;
+  margin-right: 0.5rem;
+  padding: 8px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  fill: #757575;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-danger-tint);
+    fill: var(--color-danger);
+  }
+}
+
+.add-field-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px dashed var(--color-primary-dark);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-primary-dark);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(46, 125, 50, 0.06);
+  }
+}
+
+/* Right panel */
+.field-settings-panel {
+  flex: 0 0 280px;
+  padding: 1.5rem;
+  overflow-y: auto;
+  border-left: 1px solid $border;
+  background-color: var(--color-surface);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .toggle-label {
+    margin: 0;
+  }
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 24px;
+
+  input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .toggle {
+    position: absolute;
+    inset: 0;
+    border-radius: 34px;
+    background-color: #bdbdbd;
+    transition: background-color 0.3s;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 2px;
+      bottom: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #fff;
+      transition: transform 0.3s;
     }
+  }
 
-    // Middle Panel: Form Preview
-    .form-preview-panel {
-      flex: 1;
-      padding: 2rem;
-      overflow-y: auto;
-      display: flex;
-      justify-content: center;
+  input:checked + .toggle {
+    background-color: var(--color-primary-dark);
 
-      .form-preview-container {
-        width: 100%;
-        max-width: 600px;
-        min-height: 300px;
-        background-color: $white;
-        border-radius: $border-radius;
-        box-shadow: $shadow;
-        padding: 2rem;
-
-        &.empty {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          border: 2px dashed $border-color;
-          background-color: transparent;
-          box-shadow: none;
-        }
-
-        .empty-form-state {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          text-align: center;
-          padding: 2rem;
-
-          .add-icon {
-            margin-bottom: 1rem;
-          }
-
-          .start-building {
-            font-size: 1.1rem;
-            font-weight: 500;
-            color: $text-color;
-            margin-bottom: 0.5rem;
-          }
-
-          .drag-drop-hint {
-            font-size: 0.9rem;
-            color: $secondary-text;
-          }
-        }
-
-        .form-fields {
-          .field-item {
-            margin-bottom: 1rem;
-            cursor: pointer;
-
-            .field-content {
-              display: flex;
-              align-items: center;
-              padding: 0.75rem 1rem;
-              border: 1px solid $border-color;
-              border-radius: $border-radius;
-              transition: border-color 0.2s;
-
-              &.selected {
-                border-color: $primary-color;
-                box-shadow: 0 0 0 1px $primary-color;
-              }
-
-              &:hover {
-                border-color: rgba($primary-color, 0.3);
-              }
-
-              .field-type-icon {
-                margin-right: 1rem;
-              }
-
-              .field-info {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-
-                .field-label {
-                  font-weight: 500;
-                  color: $text-color;
-                  margin-bottom: 0.25rem;
-                }
-
-                .field-type {
-                  font-size: 0.8rem;
-                  color: $secondary-text;
-                }
-              }
-
-              .field-actions {
-                .delete-button {
-                  background: none;
-                  border: none;
-                  padding: 6px;
-                  cursor: pointer;
-                  opacity: 0.6;
-                  transition: opacity 0.2s;
-
-                  &:hover {
-                    opacity: 1;
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+    &::before {
+      transform: translateX(24px);
     }
+  }
 
-    // Right Panel: Field Settings
-    .field-settings-panel {
-      width: 280px;
-      background-color: $white;
-      border-left: 1px solid $border-color;
-      padding: 1.5rem;
-      overflow-y: auto;
-      height: 100%;
+  input:focus-visible + .toggle {
+    outline: 2px solid var(--color-primary-dark);
+    outline-offset: 2px;
+  }
+}
 
-      &.hidden {
-        display: none;
-      }
+.delete-field-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid rgba(211, 47, 47, 0.4);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-danger);
+  cursor: pointer;
 
-      h2 {
-        font-size: 1.1rem;
-        font-weight: 500;
-        color: $text-color;
-        margin: 0 0 1.5rem 0;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px solid $border-color;
-      }
+  &:hover {
+    background-color: var(--color-danger-tint);
+  }
+}
 
-      .form-group {
-        margin-bottom: 1.25rem;
+/* Small screens: stack the three panels */
+@media (max-width: 900px) {
+  .form-builder-content {
+    flex-direction: column;
+  }
 
-        label {
-          display: block;
-          font-size: 0.9rem;
-          color: $secondary-text;
-          margin-bottom: 0.5rem;
-        }
+  .form-settings-panel,
+  .field-settings-panel {
+    flex: none;
+    border: none;
+    border-bottom: 1px solid $border;
+  }
 
-        .toggle-label {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
+  .field-settings-panel {
+    order: 3;
+    border-top: 1px solid $border;
+  }
 
-        .toggle-switch {
-          position: relative;
-          display: inline-block;
-          width: 48px;
-          height: 24px;
-
-          input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-
-            &:checked + .toggle {
-              background-color: $primary-color;
-
-              &:before {
-                transform: translateX(24px);
-              }
-            }
-          }
-
-          .toggle {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 34px;
-
-            &:before {
-              position: absolute;
-              content: "";
-              height: 20px;
-              width: 20px;
-              left: 2px;
-              bottom: 2px;
-              background-color: white;
-              transition: .4s;
-              border-radius: 50%;
-            }
-          }
-        }
-
-        input, select {
-          width: 100%;
-          padding: 0.5rem;
-          border: 1px solid $border-color;
-          border-radius: $border-radius;
-          font-size: 0.9rem;
-          color: $text-color;
-          
-          &:focus {
-            outline: none;
-            border-color: $primary-color;
-          }
-        }
-      }
-
-      .no-field-selected {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 200px;
-        color: $secondary-text;
-        font-size: 0.9rem;
-        text-align: center;
-        padding: 0 1rem;
-      }
-    }
+  .form-preview-panel {
+    padding: 1rem;
   }
 }

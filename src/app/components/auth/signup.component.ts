@@ -1,70 +1,71 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { AlertComponent } from '../../shared/alert/alert.component';
+
+export const passwordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
+  group.get('password')?.value === group.get('confirmPassword')?.value ? null : { mismatch: true };
 
 @Component({
   selector: 'app-signup',
+  imports: [ReactiveFormsModule, RouterLink, AlertComponent],
   templateUrl: './signup.component.html',
-  styleUrls: ['./auth.component.scss'],
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule]
+  styleUrl: './auth.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SignupComponent implements OnInit {
-  signupForm: FormGroup;
-  errorMessage: string = '';
-  isLoading: boolean = false;
+export class SignupComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router
-  ) {
-    this.signupForm = this.fb.group({
+  protected readonly signupForm = inject(NonNullableFormBuilder).group(
+    {
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required],
-      agreeTerms: [false, Validators.requiredTrue]
-    }, {
-      validators: this.passwordMatchValidator
-    });
-  }
-  
-  ngOnInit(): void {
-    // If user is already authenticated, redirect to home
-    if (this.authService.isAuthenticated) {
-      this.router.navigate(['/home']);
-    }
-  }
+      agreeTerms: [false, Validators.requiredTrue],
+    },
+    { validators: passwordsMatch },
+  );
 
-  passwordMatchValidator(g: FormGroup) {
-    const password = g.get('password')?.value;
-    const confirmPassword = g.get('confirmPassword')?.value;
-    return password === confirmPassword ? null : { mismatch: true };
-  }
+  protected readonly isLoading = signal(false);
+  protected readonly errorMessage = signal('');
 
-  onSubmit() {
-    if (this.signupForm.invalid) {
+  protected onSubmit(): void {
+    if (this.signupForm.invalid || this.isLoading()) {
+      this.signupForm.markAllAsTouched();
       return;
     }
 
-    this.isLoading = true;
-    const { email, password } = this.signupForm.value;
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    const { email, password } = this.signupForm.getRawValue();
 
-    this.authService.signup({ email, password }).subscribe({
+    this.auth.signup({ email, password }).subscribe({
       next: () => {
-        this.isLoading = false;
-        this.router.navigate(['/home']);
+        this.isLoading.set(false);
+        void this.router.navigate(['/home']);
       },
-      error: (error) => {
-        this.isLoading = false;
-        this.errorMessage = error.message || 'An error occurred during signup';
-      }
+      error: (error: Error) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(error.message || 'An error occurred during signup');
+      },
     });
   }
 
-  navigateToLogin() {
-    this.router.navigate(['/auth/login']);
+  protected isInvalid(name: 'email' | 'password' | 'confirmPassword'): boolean {
+    const control = this.signupForm.controls[name];
+    return control.invalid && control.touched;
+  }
+
+  protected get passwordMismatch(): boolean {
+    return this.signupForm.hasError('mismatch') && this.signupForm.controls.confirmPassword.touched;
   }
 }

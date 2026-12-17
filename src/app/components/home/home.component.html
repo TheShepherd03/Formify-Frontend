@@ -1,361 +1,182 @@
 <div class="home-container">
   <header class="header">
     <div class="left-section"></div>
-    <div class="logo">
-      <img src="/assets/images/formifyWordLogo.svg" alt="Formify Logo">
-    </div>
+    <h1 class="logo">
+      <img src="assets/images/formifyWordLogo.svg" alt="Formify" />
+    </h1>
     <div class="right-section">
-      <app-header></app-header>
+      <app-header />
     </div>
   </header>
 
-  <div class="search-container">
-    <div class="search-bar">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#757575">
-        <path d="M0 0h24v24H0z" fill="none"/>
-        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-      </svg>
-      <input 
-        type="text" 
-        placeholder="Search your Formify forms..." 
-        (input)="searchForms($event)"
-      >
-    </div>
-  </div>
-
-  <div class="forms-container" *ngIf="!isLoading">
-    <div class="form-card" *ngFor="let form of filteredForms" (click)="previewFormById(form.id!)">
-      <div class="form-header">
-        <h2>{{ form.name }}</h2>
-        <button class="menu-button">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#757575">
-            <path d="M0 0h24v24H0z" fill="none"/>
-            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-          </svg>
-        </button>
-      </div>
-      <p class="form-description">{{ form.description || 'Collect feedback from customers about our services...' }}</p>
-      <div class="form-meta">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#757575">
-          <path d="M0 0h24v24H0z" fill="none"/>
-          <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/>
-          <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+  <main>
+    <h2 class="sr-only">Your forms</h2>
+    <div class="search-container" role="search">
+      <div class="search-bar">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#757575">
+          <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
         </svg>
-        <span>Created {{ getFormCreatedDate(form.created_at) }}</span>
-      </div>
-      <div class="form-actions">
-        <button class="edit-button" (click)="manageForm(form.id!); $event.stopPropagation()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#2E7D32">
-            <path d="M0 0h24v24H0z" fill="none"/>
-            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-          </svg>
-          <span>Edit</span>
-        </button>
-        <button class="analytics-button" (click)="viewAnalytics(form.id!); $event.stopPropagation()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#4CAF50">
-            <path d="M0 0h24v24H0z" fill="none"/>
-            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
-          </svg>
-          <span>Analytics</span>
-        </button>
-        <button class="share-button" (click)="shareForm(form.id!, $event)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#1976D2">
-            <path d="M0 0h24v24H0z" fill="none"/>
-            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
-          </svg>
-          <span>Share</span>
-        </button>
-        <button class="delete-button" (click)="deleteForm(form.id!); $event.stopPropagation()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#F44336">
-            <path d="M0 0h24v24H0z" fill="none"/>
-            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-          </svg>
-          <span>Delete</span>
-        </button>
+        <label class="sr-only" for="form-search">Search your forms</label>
+        <input
+          id="form-search"
+          type="search"
+          placeholder="Search your Formify forms..."
+          [value]="searchQuery()"
+          (input)="onSearch($event)"
+        />
       </div>
     </div>
 
-    <div class="empty-state" *ngIf="filteredForms.length === 0">
-      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="#E0E0E0">
-        <path d="M0 0h24v24H0z" fill="none"/>
-        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
-      </svg>
-      <p>No forms found. Create your first form!</p>
+    <div class="status-region" aria-live="polite">
+      @if (notice()) {
+        <app-alert type="success" [message]="notice()" />
+      }
     </div>
-  </div>
+    @if (actionError()) {
+      <app-alert class="page-alert" [message]="actionError()" />
+    }
 
-  <div class="loading-spinner" *ngIf="isLoading">
-    <div class="spinner"></div>
-    <p>Loading forms...</p>
-  </div>
-
-  <!-- Form Preview Modal -->
-  <div class="modal-overlay" *ngIf="showPreview" (click)="closePreview()"></div>
-  <div class="preview-modal" *ngIf="showPreview">
-    <div class="preview-header">
-      <button class="close-button" (click)="closePreview()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-      <h2>Form Preview</h2>
-    </div>
-    
-    <div class="preview-content">
-      <div *ngIf="previewLoading" class="loading-spinner">
-        <div class="spinner"></div>
-        <p>Loading form preview...</p>
+    @if (isLoading()) {
+      <div class="loading-state" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading forms...</p>
       </div>
-      
-      <div *ngIf="previewError" class="preview-error">
-        <p>{{ previewError }}</p>
-      </div>
-      
-      <div *ngIf="!previewLoading && !previewError && previewForm" class="form-preview">
-        <header class="form-preview-header">
-          <h1>{{ previewForm.name }}</h1>
-          <div class="user-avatar">
-            <img src="https://ui-avatars.com/api/?name=User&background=4CAF50&color=fff" alt="User Avatar">
-          </div>
-        </header>
-        
-        <div class="form-preview-content">
-          <div class="form-instructions">
-            <p>{{ previewForm.description || 'Please complete this form.' }}</p>
-            <p class="required-note">Fields marked with an asterisk (*) are required</p>
-          </div>
-          
-          <form [formGroup]="previewFormGroup">
-            <!-- Personal Information Section -->
-            <div class="form-section" *ngIf="hasFieldsOfType(['text', 'email'])">
-              <h2 class="section-title">Personal Information</h2>
-              
-              <div *ngFor="let field of getFieldsByType(['text', 'email'])" class="form-field">
-                <label [for]="field.id">
-                  {{ field.label }}
-                  <span *ngIf="field.required" class="required-marker">*</span>
-                </label>
-
-                <input 
-                  [id]="field.id"
-                  [type]="field.field_type === 'email' ? 'email' : 'text'"
-                  [formControlName]="field.id!"
-                  [placeholder]="field.placeholder || ''"
-                  [disabled]="true"
-                >
-              </div>
+    } @else if (loadError()) {
+      <app-alert class="page-alert" [message]="loadError()" [retryable]="true" (retry)="loadForms()" />
+    } @else {
+      <ul class="forms-container">
+        @for (form of filteredForms(); track form.id) {
+          <li class="form-card" (click)="openPreview(form.id!)">
+            <div class="form-header">
+              <h3>
+                <button type="button" class="form-title" (click)="openPreview(form.id!); $event.stopPropagation()">
+                  {{ form.name }}
+                </button>
+              </h3>
             </div>
-
-            <!-- Date Fields Section -->
-            <div class="form-section" *ngIf="hasFieldsOfType(['date'])">
-              <div *ngFor="let field of getFieldsByType(['date'])" class="form-field">
-                <label [for]="field.id">
-                  {{ field.label }}
-                  <span *ngIf="field.required" class="required-marker">*</span>
-                </label>
-
-                <div class="date-input-container">
-                  <input 
-                    [id]="field.id"
-                    type="date"
-                    [formControlName]="field.id!"
-                    [disabled]="true"
-                  >
-                  <span class="calendar-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-                      <path d="M0 0h24v24H0V0z" fill="none"/>
-                      <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V9h14v10zm0-12H5V5h14v2zM7 11h5v5H7z" fill="#666"/>
-                    </svg>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Dropdown Fields Section -->
-            <div class="form-section" *ngIf="hasFieldsOfType(['dropdown'])">
-              <div *ngFor="let field of getFieldsByType(['dropdown'])" class="form-field">
-                <label [for]="field.id">
-                  {{ field.label }}
-                  <span *ngIf="field.required" class="required-marker">*</span>
-                </label>
-
-                <div class="select-container">
-                  <select 
-                    [id]="field.id"
-                    [formControlName]="field.id!"
-                    [disabled]="true"
-                  >
-                    <option value="">Select {{ field.label }}</option>
-                    <option *ngFor="let option of field.options?.split(',')" [value]="option.trim()">
-                      {{ option.trim() }}
-                    </option>
-                  </select>
-                  <span class="select-arrow"></span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Additional Information Section -->
-            <div class="form-section" *ngIf="hasFieldsOfType(['number'])">
-              <h2 class="section-title">Additional Information</h2>
-              
-              <div *ngFor="let field of getFieldsByType(['number'])" class="form-field">
-                <label [for]="field.id">
-                  {{ field.label }}
-                  <span *ngIf="field.required" class="required-marker">*</span>
-                </label>
-
-                <input 
-                  [id]="field.id"
-                  type="number"
-                  [formControlName]="field.id!"
-                  [placeholder]="field.placeholder || ''"
-                  [disabled]="true"
-                >
-              </div>
-            </div>
-
-            <!-- Checkbox Fields Section -->
-            <div class="form-section" *ngIf="hasFieldsOfType(['checkbox'])">
-              <div *ngFor="let field of getFieldsByType(['checkbox'])" class="form-field checkbox-field">
-                <label class="field-label">
-                  {{ field.label }}
-                  <span *ngIf="field.required" class="required-marker">*</span>
-                </label>
-                
-                <!-- Multiple checkbox options -->
-                <div class="checkbox-options" *ngIf="field.options && field.options.split(',').length > 0">
-                  <ng-container *ngIf="previewFormGroup.get(field.id!)">
-                    <div *ngFor="let option of field.options.split(',')" class="checkbox-container">
-                      <input 
-                        type="checkbox"
-                        [id]="field.id + '_' + option.trim()"
-                        [checked]="isPreviewCheckboxChecked(field.id!, option.trim())"
-                        [disabled]="true"
-                      >
-                      <label [for]="field.id + '_' + option.trim()">{{ option.trim() }}</label>
-                    </div>
-                  </ng-container>
-                </div>
-                
-                <!-- Single checkbox -->
-                <div class="checkbox-container" *ngIf="!field.options || field.options.split(',').length === 0">
-                  <input 
-                    type="checkbox"
-                    [id]="field.id"
-                    [formControlName]="field.id!"
-                    [disabled]="true"
-                  >
-                  <label [for]="field.id">{{ field.label }}</label>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Radio Fields Section -->
-            <div class="form-section" *ngIf="hasFieldsOfType(['radio'])">
-              <div *ngFor="let field of getFieldsByType(['radio'])" class="form-field radio-field">
-                <label class="field-label">
-                  {{ field.label }}
-                  <span *ngIf="field.required" class="required-marker">*</span>
-                </label>
-                
-                <div class="radio-options">
-                  <div *ngFor="let option of field.options?.split(',')" class="radio-option">
-                    <input 
-                      type="radio"
-                      [id]="field.id + '_' + option.trim()"
-                      [name]="field.id!"
-                      [value]="option.trim()"
-                      [formControlName]="field.id!"
-                      [disabled]="true"
-                    >
-                    <label [for]="field.id + '_' + option.trim()">{{ option.trim() }}</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- File Fields Section -->
-            <div class="form-section" *ngIf="hasFieldsOfType(['file'])">
-              <div *ngFor="let field of getFieldsByType(['file'])" class="form-field file-field">
-                <label [for]="field.id">
-                  {{ field.label }}
-                  <span *ngIf="field.required" class="required-marker">*</span>
-                </label>
-                
-                <div class="file-input-container">
-                  <input 
-                    type="file"
-                    [id]="field.id"
-                    [disabled]="true"
-                  >
-                  <div class="file-upload-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="17 8 12 3 7 8"></polyline>
-                      <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    Upload File
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-          
-          <div class="preview-footer">
-            <div class="powered-by">Powered by Formify</div>
-            <div class="preview-actions">
-              <button class="share-preview-button" (click)="shareForm(previewForm.id!, $event)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
-                  <polyline points="16 6 12 2 8 6"></polyline>
-                  <line x1="12" y1="2" x2="12" y2="15"></line>
+            <p class="form-description">{{ form.description || 'No description' }}</p>
+            <p class="form-meta">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#757575">
+                <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" />
+                <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+              </svg>
+              <span>Created {{ form.created_at | date: 'MMM y' }}</span>
+            </p>
+            <div class="form-actions" (click)="$event.stopPropagation()">
+              <button type="button" class="edit-button" (click)="editForm(form.id!)" [attr.aria-label]="'Edit ' + form.name">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                 </svg>
-                Share Form
+                <span aria-hidden="true">Edit</span>
               </button>
-              <button class="edit-preview-button" (click)="manageForm(previewForm.id!); closePreview()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              <button type="button" class="analytics-button" (click)="viewAnalytics(form.id!)" [attr.aria-label]="'Analytics for ' + form.name">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
                 </svg>
-                Edit Form
+                <span aria-hidden="true">Analytics</span>
+              </button>
+              <button type="button" class="share-button" (click)="shareForm(form.id!)" [attr.aria-label]="'Copy share link for ' + form.name">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a2.99 2.99 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z" />
+                </svg>
+                <span aria-hidden="true">Share</span>
+              </button>
+              <button type="button" class="delete-button" (click)="deleteForm(form.id!)" [attr.aria-label]="'Delete ' + form.name">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                </svg>
+                <span aria-hidden="true">Delete</span>
               </button>
             </div>
+          </li>
+        } @empty {
+          <li class="empty-state">
+            <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="#E0E0E0">
+              <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+            </svg>
+            @if (searchQuery()) {
+              <p>No forms match "{{ searchQuery() }}".</p>
+            } @else {
+              <p>No forms found. Create your first form!</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </main>
+
+  @if (previewOpen()) {
+    <div class="modal-overlay" (click)="closePreview()"></div>
+    <section class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="preview-header">
+        <button #closeButton type="button" class="close-button" aria-label="Close preview" (click)="closePreview()">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h2 id="preview-title">Form Preview</h2>
+      </div>
+
+      <div class="preview-content">
+        @if (previewLoading()) {
+          <div class="loading-state" role="status">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Loading form preview...</p>
           </div>
-        </div>
+        } @else if (previewError()) {
+          <app-alert class="preview-error" [message]="previewError()" />
+        } @else if (preview(); as p) {
+          <div class="form-preview">
+            <header class="form-preview-header">
+              <h3>{{ p.form.name }}</h3>
+            </header>
+
+            <div class="form-preview-content">
+              <div class="form-instructions">
+                <p>{{ p.form.description || 'Please complete this form.' }}</p>
+                <p class="required-note">Fields marked with an asterisk (*) are required</p>
+              </div>
+
+              @for (field of p.form.fields; track field.id) {
+                <app-dynamic-field idPrefix="preview" [field]="field" [control]="p.controls.controls[field.id!]" />
+              } @empty {
+                <p class="required-note">This form has no fields yet.</p>
+              }
+
+              <div class="preview-footer">
+                <div class="powered-by">Powered by Formify</div>
+                <div class="preview-actions">
+                  <button type="button" class="share-preview-button" (click)="shareForm(p.form.id!)">Share Form</button>
+                  <button type="button" class="edit-preview-button" (click)="editForm(p.form.id!)">Edit Form</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
       </div>
-    </div>
-  </div>
+    </section>
+  }
 
-
-
-  <nav class="bottom-nav">
-    <div class="nav-item active">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
-        <path d="M3 11L12 3l9 8" fill="none"/>
-        <path d="M5 11v10h14V11" fill="none"/>
+  <nav class="bottom-nav" aria-label="Primary">
+    <a class="nav-item" routerLink="/home" aria-current="page" aria-label="My forms">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2">
+        <path d="M3 11L12 3l9 8" />
+        <path d="M5 11v10h14V11" />
       </svg>
-      
-      
+    </a>
+    <div class="nav-item">
+      <a class="icon-btn add-btn" routerLink="/create-form" aria-label="Create form">
+        <span class="add-icon" aria-hidden="true"></span>
+        <span class="btn-txt" aria-hidden="true">Create Form</span>
+      </a>
     </div>
-    <div class="nav-item active">
-      <button class="icon-btn add-btn" (click)="createNewForm()">
-        <div class="add-icon"></div>
-        <div class="btn-txt">Create Form</div>
-      </button>
-    </div>
-    
-    <div class="nav-item" (click)="navigateToProfile()">
-      <div class="uiverse">
-        <span class="tooltip">{{userEmail}}</span>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="7" r="5"/>
-          <path d="M4 21c0-4 4-7 8-7s8 3 8 7" fill="none"/>
-        </svg>
-      </div>
-    </div>
-    
-
+    <a class="nav-item uiverse" routerLink="/profile" [attr.aria-label]="'Profile (' + userEmail() + ')'">
+      <span class="tooltip" aria-hidden="true">{{ userEmail() }}</span>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2">
+        <circle cx="12" cy="7" r="5" />
+        <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+      </svg>
+    </a>
   </nav>
 </div>

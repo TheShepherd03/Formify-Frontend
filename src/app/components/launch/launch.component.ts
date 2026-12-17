@@ -1,38 +1,11 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { AuthService } from '../../services/auth.service';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-launch',
+  imports: [RouterLink],
   templateUrl: './launch.component.html',
-  styleUrls: ['./launch.component.scss'],
-  standalone: true,
-  imports: [CommonModule]
+  styleUrl: './launch.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LaunchComponent implements OnInit {
-  logoPath = 'assets/images/formifyLogoIcon.png';
-  
-  constructor(
-    private router: Router,
-    private authService: AuthService
-  ) {}
-
-  ngOnInit(): void {
-    // If user is already authenticated, redirect to home
-    if (this.authService.isAuthenticated) {
-      this.router.navigate(['/home']);
-    }
-  }
-
-  navigateToRegister(): void {
-    this.router.navigate(['/auth/signup']);
-  }
-
-  navigateToLogin(): void {
-    this.router.navigate(['/auth/login']);
-  }
-}
-
-
-
+export class LaunchComponent {}

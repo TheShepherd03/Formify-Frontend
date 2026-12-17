@@ -1,88 +1,96 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, throwError } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
-import { User, AuthResponse } from '../models/user.model';
-import { environment } from '../../environments/environment';
 import { Router } from '@angular/router';
+import { Observable, catchError, tap, throwError } from 'rxjs';
+import { API_URL } from '../core/api-url.token';
+import { toUserMessage } from '../core/http-error';
+import { AuthResponse, User } from '../models/user.model';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthService {
-  private currentUserSubject = new BehaviorSubject<User | null>(null);
-  public currentUser$ = this.currentUserSubject.asObservable();
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
-  public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+const TOKEN_KEY = 'token';
+const USER_KEY = 'user';
 
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) {
-    // Check if user is already logged in
-    const token = localStorage.getItem('token');
-    const user = localStorage.getItem('user');
-    if (token && user) {
-      try {
-        const parsedUser = JSON.parse(user);
-        this.currentUserSubject.next(parsedUser);
-        this.isAuthenticatedSubject.next(true);
-      } catch (error) {
-        this.logout();
-      }
-    }
+interface Session {
+  token: string;
+  user: User;
+}
+
+function readStoredSession(): Session | null {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const rawUser = localStorage.getItem(USER_KEY);
+  if (!token || !rawUser) {
+    return null;
   }
+  try {
+    return { token, user: JSON.parse(rawUser) as User };
+  } catch {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    return null;
+  }
+}
+
+/**
+ * Owns the JWT session. State lives in a signal and is mirrored to
+ * localStorage so a refresh keeps the user signed in.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly apiUrl = inject(API_URL);
+
+  private readonly session = signal<Session | null>(readStoredSession());
+
+  readonly currentUser = computed(() => this.session()?.user ?? null);
+  readonly isAuthenticated = computed(() => this.session() !== null);
 
   signup(user: User): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/signup`, user).pipe(
-      tap(response => {
-        if (response.user && response.token) {
-          this.setSession(response);
-        }
-      }),
-      catchError(error => {
-        return throwError(() => new Error(error.error?.message || 'Failed to sign up'));
-      })
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/signup`, user).pipe(
+      tap((response) => this.storeSession(response)),
+      catchError((error) => throwError(() => new Error(toUserMessage(error, 'Failed to sign up')))),
     );
   }
 
   login(email: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${environment.apiUrl}/auth/login`, { email, password }).pipe(
-      tap(response => {
-        if (response.user && response.token) {
-          this.setSession(response);
-        }
-      }),
-      catchError(error => {
-        return throwError(() => new Error(error.error?.message || 'Failed to log in'));
-      })
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, { email, password }).pipe(
+      tap((response) => this.storeSession(response)),
+      catchError((error) => throwError(() => new Error(toUserMessage(error, 'Failed to log in')))),
     );
   }
 
+  /** Clears the session and returns to the launch screen. */
   logout(): void {
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
-    this.currentUserSubject.next(null);
-    this.isAuthenticatedSubject.next(false);
-    this.router.navigate(['/']);
+    this.clearSession();
+    void this.router.navigate(['/']);
   }
 
-  private setSession(authResult: AuthResponse): void {
-    localStorage.setItem('token', authResult.token!);
-    localStorage.setItem('user', JSON.stringify(authResult.user));
-    this.currentUserSubject.next(authResult.user!);
-    this.isAuthenticatedSubject.next(true);
+  /** Clears the session without navigating (used when the API rejects the token). */
+  clearSession(): void {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    this.session.set(null);
   }
 
-  get currentUserValue(): User | null {
-    return this.currentUserSubject.value;
-  }
-
-  get isAuthenticated(): boolean {
-    return this.isAuthenticatedSubject.value;
+  /** Keeps the cached user in sync after a profile update. */
+  updateStoredUser(user: User): void {
+    const current = this.session();
+    if (!current) {
+      return;
+    }
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this.session.set({ ...current, user });
   }
 
   getToken(): string | null {
-    return localStorage.getItem('token');
+    return this.session()?.token ?? null;
+  }
+
+  private storeSession(response: AuthResponse): void {
+    if (!response.token || !response.user) {
+      return;
+    }
+    localStorage.setItem(TOKEN_KEY, response.token);
+    localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+    this.session.set({ token: response.token, user: response.user });
   }
 }

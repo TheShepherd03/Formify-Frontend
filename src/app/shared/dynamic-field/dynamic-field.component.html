@@ -1,0 +1,115 @@
+@let f = field();
+@let id = inputId();
+
+<div class="form-field" [class.form-field--invalid]="invalid">
+  @switch (kind()) {
+    @case ('checkbox-group') {
+      <fieldset class="choice-group" [attr.aria-describedby]="invalid ? errorId() : null">
+        <legend class="field-label">
+          {{ f.label }}
+          @if (f.required) {
+            <span class="required-marker" aria-hidden="true">*</span>
+            <span class="sr-only">(required)</span>
+          }
+        </legend>
+        @for (option of options(); track $index) {
+          <label class="choice">
+            <input type="checkbox" [formControl]="checkboxGroup().at($index)" />
+            <span>{{ option }}</span>
+          </label>
+        }
+      </fieldset>
+    }
+
+    @case ('radio') {
+      <fieldset class="choice-group" [attr.aria-describedby]="invalid ? errorId() : null">
+        <legend class="field-label">
+          {{ f.label }}
+          @if (f.required) {
+            <span class="required-marker" aria-hidden="true">*</span>
+            <span class="sr-only">(required)</span>
+          }
+        </legend>
+        @for (option of options(); track $index) {
+          <label class="choice">
+            <input type="radio" [name]="id" [value]="option" [formControl]="scalar()" />
+            <span>{{ option }}</span>
+          </label>
+        }
+      </fieldset>
+    }
+
+    @case ('single-checkbox') {
+      <label class="choice choice--single">
+        <input
+          type="checkbox"
+          [formControl]="checkbox()"
+          [attr.aria-invalid]="invalid"
+          [attr.aria-describedby]="invalid ? errorId() : null"
+        />
+        <span>
+          {{ f.label }}
+          @if (f.required) {
+            <span class="required-marker" aria-hidden="true">*</span>
+            <span class="sr-only">(required)</span>
+          }
+        </span>
+      </label>
+    }
+
+    @default {
+      <label class="field-label" [for]="id">
+        {{ f.label }}
+        @if (f.required) {
+          <span class="required-marker" aria-hidden="true">*</span>
+          <span class="sr-only">(required)</span>
+        }
+      </label>
+
+      @switch (kind()) {
+        @case ('dropdown') {
+          <select
+            class="control"
+            [id]="id"
+            [formControl]="scalar()"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="invalid ? errorId() : null"
+          >
+            <option value="">Select {{ f.label }}</option>
+            @for (option of options(); track $index) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+        }
+        @case ('file') {
+          <input
+            class="control control--file"
+            type="file"
+            [id]="id"
+            [disabled]="scalar().disabled"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="invalid ? errorId() : id + '-hint'"
+            (change)="onFileSelected($event)"
+          />
+          <p class="field-hint" [id]="id + '-hint'">Only the file name is recorded with your response.</p>
+        }
+        @default {
+          <input
+            class="control"
+            [id]="id"
+            [type]="inputType()"
+            [formControl]="scalar()"
+            [placeholder]="f.placeholder || ''"
+            [attr.autocomplete]="f.field_type === 'email' ? 'email' : null"
+            [attr.aria-invalid]="invalid"
+            [attr.aria-describedby]="invalid ? errorId() : null"
+          />
+        }
+      }
+    }
+  }
+
+  @if (invalid) {
+    <p class="field-error" [id]="errorId()">{{ errorText }}</p>
+  }
+</div>

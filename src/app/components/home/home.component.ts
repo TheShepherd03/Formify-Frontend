@@ -1,251 +1,165 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { toUserMessage } from '../../core/http-error';
+import { Form, FormWithFields } from '../../models/form.model';
+import { AuthService } from '../../services/auth.service';
 import { FormsService } from '../../services/forms.service';
-import { Form, FormField, FormWithFields } from '../../models/form.model';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HeaderComponent } from '../../components/shared/header/header.component';
+import { AlertComponent } from '../../shared/alert/alert.component';
+import { DynamicFieldComponent } from '../../shared/dynamic-field/dynamic-field.component';
+import { ResponseForm, createResponseForm } from '../../shared/dynamic-field/field-controls';
+import { HeaderComponent } from '../shared/header/header.component';
+
+interface PreviewState {
+  form: FormWithFields;
+  controls: ResponseForm;
+}
 
 @Component({
   selector: 'app-home',
+  imports: [DatePipe, RouterLink, HeaderComponent, AlertComponent, DynamicFieldComponent],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss'],
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HeaderComponent]
+  styleUrl: './home.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closePreview()',
+  },
 })
-export class HomeComponent implements OnInit {
-  forms: Form[] = [];
-  isLoading: boolean = false;
-  searchQuery: string = '';
-  
-  // Form preview properties
-  showPreview: boolean = false;
-  previewForm: FormWithFields | null = null;
-  previewLoading: boolean = false;
-  previewError: string = '';
-  previewFormGroup!: FormGroup;
-  formSections: { [key: string]: FormField[] } = {};
-  isLoggedIn: boolean = false;
-  userEmail: string = '';
+export class HomeComponent {
+  private readonly formsService = inject(FormsService);
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly auth = inject(AuthService);
 
-  constructor(
-    private formsService: FormsService,
-    private router: Router,
-    private fb: FormBuilder
-  ) {}
+  protected readonly userEmail = computed(() => this.auth.currentUser()?.email ?? '');
 
-  ngOnInit(): void {
-    this.previewFormGroup = this.fb.group({});
-    this.loadForms();
-    this.checkLoginStatus();
-  }
+  protected readonly forms = signal<Form[]>([]);
+  protected readonly isLoading = signal(true);
+  protected readonly loadError = signal('');
+  protected readonly searchQuery = signal('');
+  protected readonly notice = signal('');
+  protected readonly actionError = signal('');
 
-  checkLoginStatus(): void {
-    const userData = localStorage.getItem('user');
-    if (userData) {
-      try {
-        const user = JSON.parse(userData);
-        this.isLoggedIn = true;
-        this.userEmail = user.email || '';
-      } catch (error) {
-        this.isLoggedIn = false;
-      }
+  protected readonly filteredForms = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    const forms = this.forms();
+    if (!query) {
+      return forms;
     }
+    return forms.filter(
+      (form) =>
+        form.name.toLowerCase().includes(query) ||
+        (form.description ?? '').toLowerCase().includes(query),
+    );
+  });
+
+  protected readonly previewOpen = signal(false);
+  protected readonly previewLoading = signal(false);
+  protected readonly previewError = signal('');
+  protected readonly preview = signal<PreviewState | null>(null);
+
+  private readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
+  private lastFocused: HTMLElement | null = null;
+  private noticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    this.loadForms();
   }
 
-  loadForms(): void {
-    this.isLoading = true;
+  protected loadForms(): void {
+    this.isLoading.set(true);
+    this.loadError.set('');
     this.formsService.getForms().subscribe({
       next: (forms) => {
-        this.forms = forms;
-        this.isLoading = false;
+        this.forms.set(forms);
+        this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading forms:', error);
-        this.isLoading = false;
-      }
+        this.loadError.set(toUserMessage(error, 'We could not load your forms.'));
+        this.isLoading.set(false);
+      },
     });
   }
 
-  createNewForm(): void {
-    this.router.navigate(['/create-form']);
-  }
-  
-  navigateToProfile(): void {
-    this.router.navigate(['/profile']);
+  protected onSearch(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
-  manageForm(formId: string): void {
-    // Navigate to the edit form page with the form ID
-    this.router.navigate(['/create-form', formId]);
-  }
-  
-  previewFormById(formId: string): void {
-    this.previewLoading = true;
-    this.previewError = '';
-    this.previewForm = null;
-    this.showPreview = true;
-    
+  protected openPreview(formId: string): void {
+    this.lastFocused = document.activeElement as HTMLElement | null;
+    this.previewOpen.set(true);
+    this.previewLoading.set(true);
+    this.previewError.set('');
+    this.preview.set(null);
+    afterNextRender(() => this.closeButton()?.nativeElement.focus(), { injector: this.injector });
+
     this.formsService.getFormWithFields(formId).subscribe({
-      next: (formWithFields) => {
-        this.previewForm = formWithFields;
-        this.previewLoading = false;
-        this.initializePreviewForm(formWithFields);
+      next: (form) => {
+        const controls = createResponseForm(form.fields);
+        controls.disable();
+        this.preview.set({ form, controls });
+        this.previewLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading form preview:', error);
-        this.previewError = 'Failed to load form preview. Please try again.';
-        this.previewLoading = false;
-      }
+        this.previewError.set(toUserMessage(error, 'Failed to load form preview. Please try again.'));
+        this.previewLoading.set(false);
+      },
     });
   }
-  
-  initializePreviewForm(form: FormWithFields): void {
-    // Reset form group
-    this.previewFormGroup = this.fb.group({});
-    
-    // Organize fields by type for display
-    this.organizeFieldsByType(form.fields || []);
-    
-    // Create form controls for each field
-    if (form.fields && form.fields.length > 0) {
-      form.fields.forEach(field => {
-        // Handle different field types
-        if (field.field_type === 'checkbox') {
-          // For checkboxes, check if there are multiple options
-          const options = field.options?.split(',').map(opt => opt.trim()) || [];
-          if (options.length > 0) {
-            // Create a form group for multiple checkbox options
-            const checkboxGroup: any = {};
-            options.forEach(option => {
-              checkboxGroup[option] = [false, []]; // Default to unchecked
-            });
-            this.previewFormGroup.addControl(field.id!, this.fb.group(checkboxGroup));
-          } else {
-            // Single checkbox
-            this.previewFormGroup.addControl(
-              field.id!,
-              this.fb.control(false, field.required ? [Validators.required] : [])
-            );
-          }
-        } else {
-          // For other field types including radio buttons
-          this.previewFormGroup.addControl(
-            field.id!,
-            this.fb.control('', field.required ? [Validators.required] : [])
-          );
-          
-          // Add additional validators based on field type
-          if (field.field_type === 'email') {
-            this.previewFormGroup.get(field.id!)?.addValidators(Validators.email);
-          }
-        }
-      });
+
+  protected closePreview(): void {
+    if (!this.previewOpen()) {
+      return;
     }
+    this.previewOpen.set(false);
+    this.preview.set(null);
+    this.lastFocused?.focus();
   }
-  
-  isPreviewCheckboxChecked(fieldId: string, option: string): boolean {
-    const control = this.previewFormGroup.get(fieldId);
-    if (control && control instanceof FormGroup && control.get(option)) {
-      return control.get(option)?.value === true;
-    }
-    return false;
+
+  protected editForm(formId: string): void {
+    this.closePreview();
+    void this.router.navigate(['/create-form', formId]);
   }
-  
-  organizeFieldsByType(fields: FormField[]): void {
-    // Reset sections
-    this.formSections = {
-      text: [],
-      email: [],
-      number: [],
-      date: [],
-      checkbox: [],
-      radio: [],
-      dropdown: [],
-      file: []
-    };
-    
-    // Sort fields by order_number
-    const sortedFields = [...fields].sort((a, b) => {
-      return (a.order_number || 0) - (b.order_number || 0);
-    });
-    
-    // Group fields by type
-    sortedFields.forEach(field => {
-      const type = field.field_type as string;
-      if (!this.formSections[type]) {
-        this.formSections[type] = [];
-      }
-      this.formSections[type].push(field);
-    });
+
+  protected viewAnalytics(formId: string): void {
+    void this.router.navigate(['/analytics', formId]);
   }
-  
-  hasFieldsOfType(types: string[]): boolean {
-    if (!this.previewForm || !this.previewForm.fields) return false;
-    return this.previewForm.fields.some(field => types.includes(field.field_type));
-  }
-  
-  getFieldsByType(types: string[]): FormField[] {
-    if (!this.previewForm || !this.previewForm.fields) return [];
-    return this.previewForm.fields.filter(field => types.includes(field.field_type));
-  }
-  
-  closePreview(): void {
-    this.showPreview = false;
-    this.previewForm = null;
-  }
-  
-  shareForm(formId: string, event: Event): void {
-    event.stopPropagation(); // Prevent the preview from opening
-    // Copy the public form link to clipboard
-    const formLink = `${window.location.origin}/form/${formId}`;
-    navigator.clipboard.writeText(formLink).then(() => {
-      alert('Form link copied to clipboard!');
-    }).catch(err => {
-      console.error('Could not copy link: ', err);
-    });
-  }
-  
-  viewAnalytics(formId: string): void {
-    // Navigate to the analytics page for this form
-    this.router.navigate(['/analytics', formId]);
-  }
-  
-  deleteForm(formId: string): void {
-    if (confirm('Are you sure you want to delete this form? This action cannot be undone.')) {
-      this.formsService.deleteForm(formId).subscribe({
-        next: () => {
-          // Remove the form from the local array
-          this.forms = this.forms.filter(form => form.id !== formId);
-        },
-        error: (error) => {
-          console.error('Error deleting form:', error);
-          alert('Failed to delete form. Please try again.');
-        }
-      });
+
+  protected async shareForm(formId: string): Promise<void> {
+    const link = `${window.location.origin}/form/${formId}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      this.showNotice('Form link copied to clipboard!');
+    } catch {
+      this.showNotice(`Copy this link to share the form: ${link}`);
     }
   }
 
-  getFormCreatedDate(dateString: string | Date | undefined): string {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    const month = date.toLocaleString('default', { month: 'short' });
-    const year = date.getFullYear();
-    return `${month} ${year}`;
+  protected deleteForm(formId: string): void {
+    if (!confirm('Are you sure you want to delete this form? This action cannot be undone.')) {
+      return;
+    }
+    this.actionError.set('');
+    this.formsService.deleteForm(formId).subscribe({
+      next: () => this.forms.update((forms) => forms.filter((form) => form.id !== formId)),
+      error: (error) =>
+        this.actionError.set(toUserMessage(error, 'Failed to delete form. Please try again.')),
+    });
   }
 
-  searchForms(event: Event): void {
-    const query = (event.target as HTMLInputElement).value.toLowerCase();
-    this.searchQuery = query;
-    // In a real app, you might want to implement server-side search
-    // For now, we'll just filter the forms client-side
-  }
-
-  get filteredForms(): Form[] {
-    if (!this.searchQuery) return this.forms;
-    return this.forms.filter(form => 
-      form.name.toLowerCase().includes(this.searchQuery) || 
-      (form.description?.toLowerCase().includes(this.searchQuery) || false)
-    );
+  private showNotice(message: string): void {
+    clearTimeout(this.noticeTimer);
+    this.notice.set(message);
+    this.noticeTimer = setTimeout(() => this.notice.set(''), 4000);
   }
 }

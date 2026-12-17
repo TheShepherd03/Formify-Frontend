@@ -4,21 +4,19 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 20px;
-  background-color: #ffffff;
+  padding: 20px 16px;
+  background-color: var(--color-surface);
 }
 
-h1 {
-  font-size: 24px;
-  font-weight: bold;
-  margin-bottom: 8px;
-  text-align: center;
+.auth-logo {
+  width: 96px;
+  height: auto;
 }
 
 .subtitle {
+  margin: 12px 0 28px;
   font-size: 16px;
-  color: #666;
-  margin-bottom: 30px;
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -37,124 +35,142 @@ h1 {
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #999;
+  fill: #8a8a8a;
+  pointer-events: none;
 }
 
-input[type="email"],
-input[type="password"] {
+input[type='email'],
+input[type='password'] {
   width: 100%;
-  padding: 12px 12px 12px 40px;
-  border: none;
-  border-radius: 4px;
-  background-color: #f5f5f5;
+  min-height: 46px;
+  padding: 12px 12px 12px 42px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background-color: #f3f3f3;
   font-size: 16px;
-  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary-dark);
+    box-shadow: var(--focus-ring);
+    background-color: var(--color-surface);
+  }
+
+  &.invalid {
+    border-color: var(--color-danger);
+  }
 }
 
-input.invalid {
-  border: 1px solid #ff3b30;
+.field-hint,
+.field-error {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.field-error {
+  color: var(--color-danger);
 }
 
 .checkbox-group {
-  margin-top: 20px;
+  margin: 20px 0;
 }
 
 .checkbox-container {
   display: flex;
   align-items: center;
   position: relative;
+  min-height: 24px;
   padding-left: 30px;
-  cursor: pointer;
   font-size: 14px;
-  user-select: none;
-}
-
-.checkbox-container input {
-  position: absolute;
-  opacity: 0;
   cursor: pointer;
-  height: 0;
-  width: 0;
+  user-select: none;
+
+  input {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
 }
 
 .checkmark {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: 0;
-  height: 20px;
   width: 20px;
-  background-color: #f5f5f5;
+  height: 20px;
+  border: 1px solid #bdbdbd;
   border-radius: 4px;
+  background-color: #f3f3f3;
+
+  &::after {
+    content: '';
+    position: absolute;
+    display: none;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
 }
 
 .checkbox-container input:checked ~ .checkmark {
-  background-color: #4CAF50;
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+
+  &::after {
+    display: block;
+  }
 }
 
-.checkmark:after {
-  content: "";
-  position: absolute;
-  display: none;
+.checkbox-container input:focus-visible ~ .checkmark {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
 }
 
-.checkbox-container input:checked ~ .checkmark:after {
-  display: block;
-}
-
-.checkbox-container .checkmark:after {
-  left: 7px;
-  top: 3px;
-  width: 5px;
-  height: 10px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.checkbox-label {
-  margin-left: 8px;
-}
-
-.error-message {
-  color: #ff3b30;
+.form-alert {
   margin-bottom: 16px;
-  font-size: 14px;
 }
 
 .auth-button {
   width: 100%;
+  min-height: 46px;
   padding: 12px;
-  background-color: #4CAF50;
-  color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius);
+  background-color: var(--color-primary-dark);
+  color: #fff;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.3s;
-}
+  transition: background-color 0.2s;
 
-.auth-button:hover {
-  background-color: #45a049;
-}
+  &:hover:not(:disabled) {
+    background-color: #276b2b;
+  }
 
-.auth-button:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
+  &:disabled {
+    background-color: #bdbdbd;
+    cursor: not-allowed;
+  }
 }
 
 .auth-footer {
   margin-top: 24px;
-  text-align: center;
   font-size: 14px;
-}
+  text-align: center;
 
-.auth-footer a {
-  color: #4CAF50;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.auth-footer a:hover {
-  text-decoration: underline;
+  a {
+    color: var(--color-primary-dark);
+    font-weight: 500;
+  }
 }

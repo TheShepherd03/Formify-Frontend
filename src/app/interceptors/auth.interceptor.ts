@@ -1,40 +1,33 @@
-import { Injectable } from '@angular/core';
-import {
-  HttpRequest,
-  HttpHandlerFn,
-  HttpEvent,
-  HttpInterceptorFn,
-  HttpErrorResponse
-} from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { API_URL } from '../core/api-url.token';
+import { AuthService } from '../services/auth.service';
 
-export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
-  // Get the auth token from localStorage
-  const token = localStorage.getItem('token');
+/**
+ * Adds the bearer token to requests aimed at the Formify API. When the API
+ * answers 401 for an authenticated request the session is cleared and the user
+ * is sent to the login page.
+ */
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const apiUrl = inject(API_URL);
 
-  // Clone the request and add the token if it exists
-  if (token) {
-    const authReq = req.clone({
-      headers: req.headers.set('Authorization', `Bearer ${token}`)
-    });
-    
-    return next(authReq).pipe(
-      catchError((error: HttpErrorResponse) => {
-        if (error.status === 401) {
-          // Token is invalid or expired, redirect to login
-          console.log('Authentication error, redirecting to login');
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          
-          // Use window.location instead of Router since we're in an interceptor
-          window.location.href = '/auth/login';
-        }
-        return throwError(() => error);
-      })
-    );
+  const token = auth.getToken();
+  if (!token || !req.url.startsWith(apiUrl)) {
+    return next(req);
   }
-  
-  return next(req);
+
+  const authReq = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+  return next(authReq).pipe(
+    catchError((error: unknown) => {
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        auth.clearSession();
+        void router.navigate(['/auth/login']);
+      }
+      return throwError(() => error);
+    }),
+  );
 };

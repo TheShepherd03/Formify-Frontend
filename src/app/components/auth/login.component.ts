@@ -1,68 +1,52 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { AlertComponent } from '../../shared/alert/alert.component';
 
 @Component({
   selector: 'app-login',
+  imports: [ReactiveFormsModule, RouterLink, AlertComponent],
   templateUrl: './login.component.html',
-  styleUrls: ['./auth.component.scss'],
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule]
+  styleUrl: './auth.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent implements OnInit {
-  loginForm: FormGroup;
-  errorMessage: string = '';
-  isLoading: boolean = false;
+export class LoginComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router
-  ) {
-    this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required]
-    });
-  }
-  
-  ngOnInit(): void {
-    // If user is already authenticated, redirect to home
-    if (this.authService.isAuthenticated) {
-      this.router.navigate(['/home']);
-    }
-  }
+  protected readonly loginForm = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
 
-  onSubmit() {
-    if (this.loginForm.invalid) {
+  protected readonly isLoading = signal(false);
+  protected readonly errorMessage = signal('');
+
+  protected onSubmit(): void {
+    if (this.loginForm.invalid || this.isLoading()) {
+      this.loginForm.markAllAsTouched();
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = '';
-    const { email, password } = this.loginForm.value;
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    const { email, password } = this.loginForm.getRawValue();
 
-    console.log('Attempting to login with email:', email);
-
-    this.authService.login(email, password).subscribe({
-      next: (response) => {
-        console.log('Login successful:', response);
-        this.isLoading = false;
-        this.router.navigate(['/home']);
+    this.auth.login(email, password).subscribe({
+      next: () => {
+        this.isLoading.set(false);
+        void this.router.navigate(['/home']);
       },
-      error: (error) => {
-        console.error('Login error:', error);
-        this.isLoading = false;
-        this.errorMessage = error.message || 'Invalid email or password';
-        
-        // Show the test user credentials
-        this.errorMessage += '. Try using the test account: email: test@example.com, password: Test@123';
-      }
+      error: (error: Error) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(error.message || 'Invalid email or password');
+      },
     });
   }
 
-  navigateToSignup() {
-    this.router.navigate(['/auth/signup']);
+  protected isInvalid(name: 'email' | 'password'): boolean {
+    const control = this.loginForm.controls[name];
+    return control.invalid && control.touched;
   }
 }
