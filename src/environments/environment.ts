@@ -5,7 +5,7 @@
  * `ng build` (the default, production configuration). It is a placeholder until
  * the new backend's production URL is known.
  */
-export const PRODUCTION_API_URL = 'https://formify-api.vercel.app/api';
+export const PRODUCTION_API_URL = 'https://formify-api-three.vercel.app/api';
 
 export const environment = {
   production: true,
