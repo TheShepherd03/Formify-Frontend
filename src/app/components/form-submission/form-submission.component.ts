@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
@@ -63,7 +64,11 @@ export class FormSubmissionComponent {
         switchMap((id) =>
           this.formsService.getPublicForm(id).pipe(
             catchError((error) => {
-              this.loadError.set(toUserMessage(error, 'Failed to load form. Please try again.'));
+              this.loadError.set(
+                error instanceof HttpErrorResponse && error.status === 404
+                  ? "This form doesn't exist or is no longer available."
+                  : toUserMessage(error, 'Failed to load form. Please try again.'),
+              );
               this.form.set(null);
               return EMPTY;
             }),
